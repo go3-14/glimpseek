@@ -30,7 +30,7 @@ interface Props {
   engineUp: boolean;
   /** While it is not up: it is there, and will answer soon. */
   engineStarting: boolean;
-  /** How to start the engine when it is not running. Defaults to `spotcastd`. */
+  /** How to start the engine when it is not running. Defaults to `glimpseekd`. */
   engineCommand?: string;
   /** Tiles in a row of the photo grid, as drawn. */
   columns: number;
@@ -127,7 +127,7 @@ export function Results({
             "The search engine is starting. After a crash it checks its index first."
           ) : (
             <>
-              The search engine is not running. Start it with <code>{engineCommand ?? "spotcastd"}</code>.
+              The search engine is not running. Start it with <code>{engineCommand ?? "glimpseekd"}</code>.
             </>
           )}
         </p>

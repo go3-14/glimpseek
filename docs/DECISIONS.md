@@ -6,7 +6,7 @@ One short entry per major decision. Newer entries replace older ones rather than
 
 **Decision:** prove photo search by description before building the engine or the launcher.
 
-**Why:** it is the least certain part and the main reason for Spotcast to exist. If quality is poor, it is better to learn that early.
+**Why:** it is the least certain part and the main reason for Glimpseek to exist. If quality is poor, it is better to learn that early.
 
 ## 2. Linux first, then Windows
 
@@ -54,7 +54,7 @@ One short entry per major decision. Newer entries replace older ones rather than
 
 ## 9. MIT licence
 
-**Decision:** release Spotcast under the MIT licence.
+**Decision:** release Glimpseek under the MIT licence.
 
 **Why:** it is simple and compatible with the candidate photo models.
 
@@ -68,11 +68,11 @@ One short entry per major decision. Newer entries replace older ones rather than
 
 - Speed: indexing takes about 5 times as long per photo as CLIP at each model's fastest batch size (68 ms against 14 ms). Batch size is 2 for SigLIP2 and 16 for CLIP. A 1,000-photo index took 68 s.
 - Memory: the text model takes about 433 MiB once loaded. The idle-memory target of 300 MB is missed until the model is unloaded when idle (issue #16).
-- Model files: 371.8 MB for the full photo model and 283.4 MB for the int8 text model, which is 655 MB. The tokenizer adds 34.4 MB, so the total is about 690 MB. Sizes come from `crates/spotcast-models/src/catalog.rs`.
+- Model files: 371.8 MB for the full photo model and 283.4 MB for the int8 text model, which is 655 MB. The tokenizer adds 34.4 MB, so the total is about 690 MB. Sizes come from `crates/glimpseek-models/src/catalog.rs`.
 
 ## 11. Freed memory goes back to the system, on glibc
 
-**Decision:** on Linux with glibc, `spotcastd` sets the malloc mmap threshold to 128 KiB at startup, before any thread starts (`spotcast_platform::memory::return_freed_memory_to_system`). Other systems are left alone.
+**Decision:** on Linux with glibc, `glimpseekd` sets the malloc mmap threshold to 128 KiB at startup, before any thread starts (`glimpseek_platform::memory::return_freed_memory_to_system`). Other systems are left alone.
 
 **Why:** glibc raises its mmap threshold each time a large block is freed. After the first model load, the model's weight buffers were served from the heap and stayed there after unloading, so the engine kept about 500 MB it no longer used. Fixing the threshold makes large blocks use `mmap` again, which returns them on free.
 
@@ -109,7 +109,7 @@ At 0.09, 98% of the correct photos and every short description are kept, and the
 
 ## 13. Similar photos need a score of 0.70
 
-**Decision:** `spotcast similar` shows photos whose stored vector has a cosine of at least 0.70 with the starting photo (`MIN_SIMILAR_SCORE` in the engine's `similar.rs`), at most 24.
+**Decision:** `glimpseek similar` shows photos whose stored vector has a cosine of at least 0.70 with the starting photo (`MIN_SIMILAR_SCORE` in the engine's `similar.rs`), at most 24.
 
 **Why:** without a cut-off every photo gets 24 results, however unrelated. Measured with the real model on 1,000 public COCO photos, plus 20 half-size and 20 cropped copies:
 
@@ -128,7 +128,7 @@ The lowest score of a resized or cropped copy was 0.88, so copies are far above 
 
 ## 14. PDF text is read by a child process
 
-**Decision:** pdfium, the C++ library that reads PDFs, runs only in a child process. The engine starts its own program as `spotcastd --read-pdf LIBRARY` for each PDF, sends the path on stdin, reads one JSON line per page, and kills the child after 120 seconds or when it prints too much. The library is the pinned build `chromium/8179` of bblanchon/pdfium-binaries, downloaded only by `spotcast documents setup` and checked by size and SHA-256 before use. The Rust side uses `pdfium-render` 0.9.8 with its safe API, so this crate has no `unsafe` of its own.
+**Decision:** pdfium, the C++ library that reads PDFs, runs only in a child process. The engine starts its own program as `glimpseekd --read-pdf LIBRARY` for each PDF, sends the path on stdin, reads one JSON line per page, and kills the child after 120 seconds or when it prints too much. The library is the pinned build `chromium/8179` of bblanchon/pdfium-binaries, downloaded only by `glimpseek documents setup` and checked by size and SHA-256 before use. The Rust side uses `pdfium-render` 0.9.8 with its safe API, so this crate has no `unsafe` of its own.
 
 **Why:** a PDF can be hostile, and a memory error in C++ code would stop the whole engine, taking every other search and index job with it. In a child a crash or a hang costs one file. Reading a 200-page text PDF takes about 0.3 s in the child (debug build, measured on the development laptop), and only that child loads the library.
 
@@ -166,7 +166,7 @@ The lowest score of a resized or cropped copy was 0.88, so copies are far above 
 
 ## 17. Text in pictures: PP-OCRv6 small, read with ONNX Runtime
 
-**Decision:** read text in screenshots, scans and photos with PP-OCRv6 small (`ppocrv6-small/v1`): a text detector and a recogniser from PaddlePaddle's ONNX exports, 31 MB in all, run through ONNX Runtime with 4 threads. The runner is in `crates/spotcast-models`, with no new crates. ONNX Runtime's CPU memory arena is off for these sessions. The choice follows a rule fixed before measuring: both ONNX models qualify under a 500 MiB peak and a 3 s screenshot median; small wins unless tiny is within 3 points; Tesseract must beat the chosen model by more than 5 points. The measurements are in [the OCR report](../eval/reports/2026-12-22-ocr.md).
+**Decision:** read text in screenshots, scans and photos with PP-OCRv6 small (`ppocrv6-small/v1`): a text detector and a recogniser from PaddlePaddle's ONNX exports, 31 MB in all, run through ONNX Runtime with 4 threads. The runner is in `crates/glimpseek-models`, with no new crates. ONNX Runtime's CPU memory arena is off for these sessions. The choice follows a rule fixed before measuring: both ONNX models qualify under a 500 MiB peak and a 3 s screenshot median; small wins unless tiny is within 3 points; Tesseract must beat the chosen model by more than 5 points. The measurements are in [the OCR report](../eval/reports/2026-12-22-ocr.md).
 
 **Why:** on rendered screenshots, scans and TextOCR photos, small scored 0.866 (mean F1), tiny 0.829 and Tesseract 5 0.666. Small is 3.7 points above tiny, more than the 3-point margin. Tesseract is 20 points below small and would need a second set of native libraries built and shipped on Windows. Small's peak is 487 MiB, under the limit; its screenshot median is 1.4 s.
 
@@ -220,6 +220,14 @@ The 50 text queries give the same tables as before the blend. See [the report](.
 
 **Why:** a file built on Ubuntu 24.04 needs an older glibc than one built on Arch, so it runs on more systems. A clean container shows what a user will see: no build tools, no files left by the build.
 
-**How the AppImage runs:** `AppRun` picks the program by the first word, or by the name of the link, and starts it with `exec`. It changes no environment variable. The AppImage ships no libraries: the launcher uses the system's WebKitGTK, and `AppRun` says so when it is missing. Programs that Spotcast starts from inside an AppImage lose the variables that the AppImage runtime sets. A service runs the AppImage file itself, never the temporary folder that the AppImage unpacks to.
+**How the AppImage runs:** `AppRun` picks the program by the first word, or by the name of the link, and starts it with `exec`. It changes no environment variable. The AppImage ships no libraries: the launcher uses the system's WebKitGTK, and `AppRun` says so when it is missing. Programs that Glimpseek starts from inside an AppImage lose the variables that the AppImage runtime sets. A service runs the AppImage file itself, never the temporary folder that the AppImage unpacks to.
 
 **Costs:** the AppImage does not contain WebKitGTK, GTK or libsoup, so the launcher needs them on the system. Ubuntu 22.04 and Debian 12 are too old for the AppImage, which needs glibc 2.39. The AppImage needs glibc 2.39 or newer. CI can test the engine and the command line in a container, but not the launcher window: that needs a desktop, and is checked by hand. Tools are pinned by version and checksum, so each update needs a new check.
+
+## 23. The project is called Glimpseek
+
+**Decision:** the project, first called Spotcast, is renamed to Glimpseek before the first release. The programs, crates, environment variables, data folder, app identifier and packages all follow the new name. The application id inside the index stays "SPCT", and the migrations are not changed.
+
+**Why:** many projects are called Spotcast, and the best known plays Spotify on a Chromecast, so people searching for this one would not find it. Nothing was released under the old name, so no package or installed copy has to be moved.
+
+**Costs:** a build made from source before the rename keeps its data in `~/.local/share/spotcast`, and the new programs do not look there. Moving that folder to `~/.local/share/glimpseek` keeps the downloaded models. In an index, `spotcast.db` must also be renamed to `glimpseek.db`, with the engine stopped.

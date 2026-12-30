@@ -5,8 +5,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
-use spotcast_platform::ipc::Listener;
-use spotcast_proto::launcher::{LauncherReply, LauncherRequest};
+use glimpseek_platform::ipc::Listener;
+use glimpseek_proto::launcher::{LauncherReply, LauncherRequest};
 use tauri::{AppHandle, Emitter, Manager, WindowEvent};
 
 use crate::actions;
@@ -29,7 +29,7 @@ const SHOWN_EVENT: &str = "launcher-shown";
 pub(crate) struct Shared {
     machine: Mutex<Machine>,
     started: Instant,
-    /// Print timings to stderr (SPOTCAST_LAUNCHER_TIMING=1).
+    /// Print timings to stderr (GLIMPSEEK_LAUNCHER_TIMING=1).
     timing: bool,
     /// When the show that the page has not yet painted began.
     show_began: Mutex<Option<Instant>>,

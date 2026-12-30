@@ -37,7 +37,7 @@ QUERIES_FILE = "queries.json"
 
 SEED = 2017
 SAMPLE_SIZE = 1000
-USER_AGENT = "spotcast-eval"
+USER_AGENT = "glimpseek-eval"
 TIMEOUT_SECONDS = 30
 ATTEMPTS = 4
 BACKOFF_SECONDS = 1.0  # doubles after each failed try

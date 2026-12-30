@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
+use glimpseek_platform::paths;
 use serde::Serialize;
-use spotcast_platform::paths;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct CommonFolder {

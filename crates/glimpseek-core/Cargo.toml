@@ -1,0 +1,25 @@
+[package]
+name = "glimpseek-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Storage, scanning, extraction, search and ranking."
+
+[dependencies]
+ignore.workspace = true
+nucleo-matcher.workspace = true
+notify.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
+quick-xml = "0.42.0"
+glimpseek-platform = { path = "../glimpseek-platform" }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

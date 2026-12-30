@@ -8,7 +8,7 @@ default-members = ["crates/*"]
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/go3-14/spotcast"
+repository = "https://github.com/go3-14/glimpseek"
 rust-version = "1.100"
 
 [workspace.lints.rust]
@@ -46,5 +46,5 @@ codegen-units = 1
 opt-level = 2
 
 # The vector search tests multiply millions of numbers. Without this they take about ten seconds.
-[profile.dev.package.spotcast-core]
+[profile.dev.package.glimpseek-core]
 opt-level = 1

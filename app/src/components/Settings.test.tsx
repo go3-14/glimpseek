@@ -29,7 +29,7 @@ describe("Settings", () => {
     const engine = fakeEngine({ folders: [folder(1, `${HOME}/Documents`)] });
     await open(engine);
     expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Settings", level: 2 }));
-    expect(screen.getByText(/spotcast service install/)).toBeTruthy();
+    expect(screen.getByText(/glimpseek service install/)).toBeTruthy();
   });
 
   it("Enter in the folder field adds the folder, as its Add button does", async () => {
@@ -67,7 +67,7 @@ describe("Settings", () => {
       await user.click(screen.getByRole("button", { name: "Copy command" }));
       expect(screen.queryByText("Copied")).toBeNull();
       expect(screen.getByRole("status").textContent).toMatch(/selected/);
-      expect(window.getSelection()?.toString()).toBe("spotcast photos setup");
+      expect(window.getSelection()?.toString()).toBe("glimpseek photos setup");
     } finally {
       Reflect.deleteProperty(navigator, "clipboard");
     }
@@ -144,11 +144,11 @@ describe("Settings", () => {
         screen.getByText(
           (_, el) =>
             el?.tagName === "P" &&
-            el.textContent === "Photos by description need a one-time download of about 690 MB. Run spotcast photos setup in a terminal.",
+            el.textContent === "Photos by description need a one-time download of about 690 MB. Run glimpseek photos setup in a terminal.",
         ),
       ).toBeTruthy();
       await user.click(screen.getByRole("button", { name: "Copy command" }));
-      expect(writeText).toHaveBeenCalledWith("spotcast photos setup");
+      expect(writeText).toHaveBeenCalledWith("glimpseek photos setup");
     } finally {
       Reflect.deleteProperty(navigator, "clipboard");
     }
@@ -344,16 +344,16 @@ describe("Settings", () => {
       expect(screen.getByText(/Switching this off removes the text already read/)).toBeTruthy();
     });
 
-    it("says to run spotcast ocr setup when the reader is missing and the kinds are on", async () => {
+    it("says to run glimpseek ocr setup when the reader is missing and the kinds are on", async () => {
       const engine = fakeEngine({ folders: [pictures(1, `${HOME}/Pictures`, true)] });
       await open(engine, makeStatus({ folders: 1, image_text: { waiting: 2, folders: 1, model: "missing" } }));
-      expect(screen.getByText(/spotcast ocr setup/)).toBeTruthy();
+      expect(screen.getByText(/glimpseek ocr setup/)).toBeTruthy();
     });
 
     it("does not say so while photos or contents are off", async () => {
       const engine = fakeEngine({ folders: [pictures(1, `${HOME}/Pictures`, true)], settings: { photos: false } });
       await open(engine, makeStatus({ folders: 1, image_text: { waiting: 0, folders: 1, model: "missing" } }));
-      expect(screen.queryByText(/spotcast ocr setup/)).toBeNull();
+      expect(screen.queryByText(/glimpseek ocr setup/)).toBeNull();
     });
   });
 });

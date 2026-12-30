@@ -22,11 +22,11 @@ check() { # description, command...
 }
 
 # An AppDir whose programs print what they were given, and the PATH they saw.
-appdir="$work/Spotcast.AppDir"
+appdir="$work/Glimpseek.AppDir"
 mkdir -p "$appdir/usr/bin"
 cp "$apprun" "$appdir/AppRun"
 chmod +x "$appdir/AppRun"
-for program in spotcast spotcastd spotcast-launcher; do
+for program in glimpseek glimpseekd glimpseek-launcher; do
     cat > "$appdir/usr/bin/$program" <<PROGRAM
 #!/bin/sh
 echo "PROG=$program"
@@ -40,25 +40,25 @@ done
 run() { "$appdir/AppRun" "$@" 2>&1; }
 
 out=$(run toggle foo)
-check "toggle goes to the command line with its words" grep -qx 'PROG=spotcast' <<<"$out"
+check "toggle goes to the command line with its words" grep -qx 'PROG=glimpseek' <<<"$out"
 check "the words are passed on" grep -qx 'ARGS=toggle foo' <<<"$out"
 
 out=$(run engine x)
-check "engine goes to the engine" grep -qx 'PROG=spotcastd' <<<"$out"
+check "engine goes to the engine" grep -qx 'PROG=glimpseekd' <<<"$out"
 check "engine words are passed on" grep -qx 'ARGS=x' <<<"$out"
 
 out=$(run)
-check "no words starts the launcher" grep -qx 'PROG=spotcast-launcher' <<<"$out"
+check "no words starts the launcher" grep -qx 'PROG=glimpseek-launcher' <<<"$out"
 
 out=$(run launcher --show)
-check "the word launcher is no longer special: it goes to the command line" grep -qx 'PROG=spotcast' <<<"$out"
+check "the word launcher is no longer special: it goes to the command line" grep -qx 'PROG=glimpseek' <<<"$out"
 
-ln -s "$appdir/AppRun" "$work/spotcastd"
-out=$("$work/spotcastd" y 2>&1)
-check "a link named spotcastd runs the engine" grep -qx 'PROG=spotcastd' <<<"$out"
-ln -s "$appdir/AppRun" "$work/spotcast-launcher"
-out=$("$work/spotcast-launcher" 2>&1)
-check "a link named spotcast-launcher runs the launcher" grep -qx 'PROG=spotcast-launcher' <<<"$out"
+ln -s "$appdir/AppRun" "$work/glimpseekd"
+out=$("$work/glimpseekd" y 2>&1)
+check "a link named glimpseekd runs the engine" grep -qx 'PROG=glimpseekd' <<<"$out"
+ln -s "$appdir/AppRun" "$work/glimpseek-launcher"
+out=$("$work/glimpseek-launcher" 2>&1)
+check "a link named glimpseek-launcher runs the launcher" grep -qx 'PROG=glimpseek-launcher' <<<"$out"
 
 out=$(env PATH=/usr/bin:/bin "$appdir/AppRun" 2>&1)
 check "PATH is not changed for the launcher" grep -qx 'PATH=/usr/bin:/bin' <<<"$out"
@@ -74,23 +74,23 @@ if command -v cc >/dev/null 2>&1; then
     mkdir -p "$libdir"
     printf 'int webkit_probe(void) { return 0; }\n' > "$work/lib.c"
     printf 'int main(void) { return 0; }\n' > "$work/main.c"
-    cc -shared -o "$libdir/libspotcast-test-missing.so.1" "$work/lib.c"
+    cc -shared -o "$libdir/libglimpseek-test-missing.so.1" "$work/lib.c"
     # Ubuntu's linker leaves out a library that is not used, unless told to keep it.
-    cc -o "$appdir/usr/bin/spotcast-launcher" "$work/main.c" -Wl,--no-as-needed -L"$libdir" \
-        -l:libspotcast-test-missing.so.1 -Wl,-rpath,"$libdir"
+    cc -o "$appdir/usr/bin/glimpseek-launcher" "$work/main.c" -Wl,--no-as-needed -L"$libdir" \
+        -l:libglimpseek-test-missing.so.1 -Wl,-rpath,"$libdir"
     rm -r "$libdir"
     set +e
     out=$(run)
     code=$?
     set -e
     check "a missing WebKitGTK stops the launcher with exit 1" test "$code" -eq 1
-    check "the message names the missing library" grep -q 'libspotcast-test-missing.so.1' <<<"$out"
+    check "the message names the missing library" grep -q 'libglimpseek-test-missing.so.1' <<<"$out"
     check "the message names the Ubuntu and Debian package" grep -q 'libwebkit2gtk-4.1-0' <<<"$out"
     check "the message names the Fedora package" grep -q 'webkit2gtk4.1' <<<"$out"
     check "the message names the Arch package" grep -q 'webkit2gtk-4.1$' <<<"$out"
     # The command line is not affected by the launcher's library.
     out=$(run toggle)
-    check "the command line still runs" grep -qx 'PROG=spotcast' <<<"$out"
+    check "the command line still runs" grep -qx 'PROG=glimpseek' <<<"$out"
 else
     echo "skip the missing-library test: no C compiler"
 fi

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# A smoke test of an installed or unpacked Spotcast, run as a user with an empty home folder.
+# A smoke test of an installed or unpacked Glimpseek, run as a user with an empty home folder.
 #
 #   smoke.sh CLI ENGINE EXEC_MARKER
 #
-# CLI is the `spotcast` command line and ENGINE the `spotcastd` engine: paths, or names on PATH.
+# CLI is the `glimpseek` command line and ENGINE the `glimpseekd` engine: paths, or names on PATH.
 # EXEC_MARKER is text that the `ExecStart=` line of `service print` must contain, such as the
-# AppImage file name with `engine`, or `/usr/bin/spotcastd`.
+# AppImage file name with `engine`, or `/usr/bin/glimpseekd`.
 #
 # It starts the engine, adds a folder of made-up files, finds one by name and one by a word
 # inside a file, checks `status` and `service print`, then stops the engine with SIGTERM. Every
@@ -39,9 +39,9 @@ trap cleanup EXIT
 home="$work/home"
 mkdir -p "$home" "$work/run"
 export HOME="$home"
-export SPOTCAST_DATA_DIR="$work/data"
-export SPOTCAST_MODELS_DIR="$work/models"
-export SPOTCAST_SOCKET="$work/run/engine.sock"
+export GLIMPSEEK_DATA_DIR="$work/data"
+export GLIMPSEEK_MODELS_DIR="$work/models"
+export GLIMPSEEK_SOCKET="$work/run/engine.sock"
 unset XDG_RUNTIME_DIR
 
 say() { printf 'smoke: %s\n' "$*"; }

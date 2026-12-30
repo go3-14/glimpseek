@@ -1,15 +1,15 @@
-# Spotcast: file, folder and photo search for Linux, with a launcher window.
+# Glimpseek: file, folder and photo search for Linux, with a launcher window.
 #
 # The source is the archive of the v0.1.0 tag. Until that tag exists, the checksum below is a
 # placeholder, and the package cannot be built. packaging/README.md says how it is filled in at
 # release. Do not replace it with SKIP.
 
-pkgname=spotcast
+pkgname=glimpseek
 pkgver=0.1.0
 pkgrel=1
 pkgdesc='Find files, folders and photos on this computer, with a launcher window and a search engine'
 arch=('x86_64')
-url='https://github.com/go3-14/spotcast'
+url='https://github.com/go3-14/glimpseek'
 license=('MIT')
 # The libraries the programs link to, as `readelf -d` and `ldd` list them on Arch.
 depends=(
@@ -47,24 +47,24 @@ build() {
   npm run build
   cd ..
   export CARGO_TARGET_DIR=target
-  cargo build --frozen --release -p spotcast-cli -p spotcast-engine -p spotcast-launcher
+  cargo build --frozen --release -p glimpseek-cli -p glimpseek-engine -p glimpseek-launcher
 }
 
 check() {
   cd "$pkgname-$pkgver"
   # Only the tests that need no download and no engine model run here.
-  cargo test --frozen -p spotcast-platform -p spotcast-proto
+  cargo test --frozen -p glimpseek-platform -p glimpseek-proto
 }
 
 package() {
   cd "$pkgname-$pkgver"
-  install -Dm755 target/release/spotcast "$pkgdir/usr/bin/spotcast"
-  install -Dm755 target/release/spotcastd "$pkgdir/usr/bin/spotcastd"
-  install -Dm755 target/release/spotcast-launcher "$pkgdir/usr/bin/spotcast-launcher"
+  install -Dm755 target/release/glimpseek "$pkgdir/usr/bin/glimpseek"
+  install -Dm755 target/release/glimpseekd "$pkgdir/usr/bin/glimpseekd"
+  install -Dm755 target/release/glimpseek-launcher "$pkgdir/usr/bin/glimpseek-launcher"
 
-  install -Dm644 packaging/desktop/spotcast.desktop "$pkgdir/usr/share/applications/spotcast.desktop"
-  install -Dm644 app/src-tauri/icons/32x32.png "$pkgdir/usr/share/icons/hicolor/32x32/apps/spotcast.png"
-  install -Dm644 app/src-tauri/icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/spotcast.png"
+  install -Dm644 packaging/desktop/glimpseek.desktop "$pkgdir/usr/share/applications/glimpseek.desktop"
+  install -Dm644 app/src-tauri/icons/32x32.png "$pkgdir/usr/share/icons/hicolor/32x32/apps/glimpseek.png"
+  install -Dm644 app/src-tauri/icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/glimpseek.png"
 
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"

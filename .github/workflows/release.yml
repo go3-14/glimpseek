@@ -88,13 +88,13 @@ jobs:
           install -d -m 755 /tmp/smoke-bin
           cp dist/smoke.sh /tmp/smoke-bin/smoke.sh
           chmod 755 /tmp/smoke-bin/smoke.sh
-          app=$(ls "$PWD"/dist/Spotcast-*-x86_64.AppImage)
+          app=$(ls "$PWD"/dist/Glimpseek-*-x86_64.AppImage)
           chmod 755 "$app"
           # The AppImage runtime cannot mount FUSE in a container, so it extracts and runs.
           # The two commands are wrappers that pass the words on to the AppImage.
-          printf '#!/bin/sh\nexec "%s" --appimage-extract-and-run "$@"\n' "$app" > /tmp/smoke-bin/spotcast
-          printf '#!/bin/sh\nexec "%s" --appimage-extract-and-run engine "$@"\n' "$app" > /tmp/smoke-bin/spotcastd
-          chmod 755 /tmp/smoke-bin/spotcast /tmp/smoke-bin/spotcastd
+          printf '#!/bin/sh\nexec "%s" --appimage-extract-and-run "$@"\n' "$app" > /tmp/smoke-bin/glimpseek
+          printf '#!/bin/sh\nexec "%s" --appimage-extract-and-run engine "$@"\n' "$app" > /tmp/smoke-bin/glimpseekd
+          chmod 755 /tmp/smoke-bin/glimpseek /tmp/smoke-bin/glimpseekd
           echo "APP_NAME=$(basename "$app")" >> "$GITHUB_ENV"
 
       - name: Run the smoke test as the new user
@@ -105,7 +105,7 @@ jobs:
           runuser -u smoke -- env -i HOME=/home/smoke USER=smoke LANG=C.UTF-8 \
             PATH=/tmp/smoke-bin:/usr/local/bin:/usr/bin:/bin \
             APPIMAGE_EXTRACT_AND_RUN=1 SMOKE_WORK=/tmp/smoke-work/run \
-            bash /tmp/smoke-bin/smoke.sh spotcast spotcastd "$APP_NAME\" \"engine"
+            bash /tmp/smoke-bin/smoke.sh glimpseek glimpseekd "$APP_NAME\" \"engine"
 
   aur-source:
     name: Make the AUR source archive
@@ -120,10 +120,10 @@ jobs:
       - name: Make the archive and the copy of the PKGBUILD
         run: |
           mkdir -p "$RUNNER_TEMP/aur"
-          git archive --format=tar.gz --prefix=spotcast-0.1.0/ HEAD \
-            -o "$RUNNER_TEMP/aur/spotcast-0.1.0.tar.gz"
-          sum=$(sha256sum "$RUNNER_TEMP/aur/spotcast-0.1.0.tar.gz" | cut -d' ' -f1)
-          sed -e 's|^source=.*|source=("spotcast-0.1.0.tar.gz")|' \
+          git archive --format=tar.gz --prefix=glimpseek-0.1.0/ HEAD \
+            -o "$RUNNER_TEMP/aur/glimpseek-0.1.0.tar.gz"
+          sum=$(sha256sum "$RUNNER_TEMP/aur/glimpseek-0.1.0.tar.gz" | cut -d' ' -f1)
+          sed -e 's|^source=.*|source=("glimpseek-0.1.0.tar.gz")|' \
             -e "s|^sha256sums=.*|sha256sums=('$sum')|" \
             packaging/aur/PKGBUILD > "$RUNNER_TEMP/aur/PKGBUILD"
           cp packaging/smoke.sh "$RUNNER_TEMP/aur/smoke.sh"
@@ -163,14 +163,14 @@ jobs:
           chown -R builder /home/builder/pkg
           # A login shell, so that HOME is the build user's and cargo can write its cache there.
           runuser -l builder -c 'cd /home/builder/pkg && makepkg --printsrcinfo > .SRCINFO && makepkg --noconfirm --cleanbuild'
-          cp /home/builder/pkg/spotcast-0.1.0-*.pkg.tar.zst aur/
+          cp /home/builder/pkg/glimpseek-0.1.0-*.pkg.tar.zst aur/
 
       - name: Check the package with namcap
         run: |
           # namcap prints one line per warning or error. Its exit status is not used: its
           # output is printed here, and the job goes on.
           namcap aur/PKGBUILD > aur/namcap-pkgbuild.txt 2>&1 || true
-          namcap aur/spotcast-0.1.0-*.pkg.tar.zst > aur/namcap-package.txt 2>&1 || true
+          namcap aur/glimpseek-0.1.0-*.pkg.tar.zst > aur/namcap-package.txt 2>&1 || true
           for report in aur/namcap-pkgbuild.txt aur/namcap-package.txt; do
             if [ -s "$report" ]; then
               echo "namcap has warnings for $report:"
@@ -180,10 +180,10 @@ jobs:
             fi
           done
           echo "Contents of the package:"
-          pacman -Qlp aur/spotcast-0.1.0-*.pkg.tar.zst
+          pacman -Qlp aur/glimpseek-0.1.0-*.pkg.tar.zst
 
       - name: Install the package as root
-        run: pacman -U --noconfirm aur/spotcast-0.1.0-*.pkg.tar.zst
+        run: pacman -U --noconfirm aur/glimpseek-0.1.0-*.pkg.tar.zst
 
       - name: Run the smoke test as the new user
         run: |
@@ -192,21 +192,21 @@ jobs:
           mkdir -p /tmp/smoke-work && chown smoke /tmp/smoke-work
           runuser -u smoke -- env -i HOME=/home/smoke PATH=/usr/bin:/bin \
             SMOKE_WORK=/tmp/smoke-work/run \
-            bash /tmp/smoke-run/smoke.sh spotcast spotcastd "/usr/bin/spotcastd\""
+            bash /tmp/smoke-run/smoke.sh glimpseek glimpseekd "/usr/bin/glimpseekd\""
 
       - name: Remove the package and check that nothing is left
         run: |
-          pacman -R --noconfirm spotcast
-          left=$(ls -d /usr/bin/spotcast* /usr/share/spotcast /usr/share/doc/spotcast \
-            /usr/share/licenses/spotcast /usr/share/applications/spotcast.desktop \
-            /usr/share/icons/hicolor/*/apps/spotcast.png 2>/dev/null || true)
-          if pacman -Qq spotcast >/dev/null 2>&1 || [ -n "$left" ]; then
-            echo "Spotcast is left after removal:" >&2
-            pacman -Qq spotcast 2>/dev/null || true
+          pacman -R --noconfirm glimpseek
+          left=$(ls -d /usr/bin/glimpseek* /usr/share/glimpseek /usr/share/doc/glimpseek \
+            /usr/share/licenses/glimpseek /usr/share/applications/glimpseek.desktop \
+            /usr/share/icons/hicolor/*/apps/glimpseek.png 2>/dev/null || true)
+          if pacman -Qq glimpseek >/dev/null 2>&1 || [ -n "$left" ]; then
+            echo "Glimpseek is left after removal:" >&2
+            pacman -Qq glimpseek 2>/dev/null || true
             echo "$left" >&2
             exit 1
           fi
-          echo "Nothing of Spotcast is left."
+          echo "Nothing of Glimpseek is left."
 
   draft:
     name: Draft the release
@@ -250,6 +250,6 @@ jobs:
         run: |
           # Only the AppImage and its checksums. The smoke script stays in the CI artifact.
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
-            --title "Spotcast ${GITHUB_REF_NAME#v}" \
+            --title "Glimpseek ${GITHUB_REF_NAME#v}" \
             --notes-file "docs/releases/$GITHUB_REF_NAME.md" \
-            dist/Spotcast-*-x86_64.AppImage dist/SHA256SUMS
+            dist/Glimpseek-*-x86_64.AppImage dist/SHA256SUMS

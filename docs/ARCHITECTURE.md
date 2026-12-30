@@ -1,17 +1,17 @@
 # Architecture
 
-> **Status:** this is the planned design. The engine runs as `spotcastd` and `spotcast` can search names and text through it; models, the launcher and Windows sockets are not done. Progress is tracked in the [milestones](https://github.com/go3-14/spotcast/milestones).
+> **Status:** this is the planned design. The engine runs as `glimpseekd` and `glimpseek` can search names and text through it; models, the launcher and Windows sockets are not done. Progress is tracked in the [milestones](https://github.com/go3-14/glimpseek/milestones).
 
 The engine's storage, scanning and job rules are in [ENGINE.md](ENGINE.md).
 
 ## Overview
 
-Spotcast has a resident engine and thin clients. The engine owns all data and models. The launcher and the command line only send queries and show results.
+Glimpseek has a resident engine and thin clients. The engine owns all data and models. The launcher and the command line only send queries and show results.
 
 ```
 launcher (Tauri) ──┐
-                   ├── JSON lines over a local socket ──> engine (spotcastd)
-CLI (spotcast) ────┘                                        ├── SQLite database
+                   ├── JSON lines over a local socket ──> engine (glimpseekd)
+CLI (glimpseek) ───┘                                        ├── SQLite database
                                                             ├── background job queue
                                                             └── ONNX models
 ```
@@ -20,17 +20,17 @@ CLI (spotcast) ────┘                                        ├── 
 
 | Crate | Responsibility |
 |---|---|
-| `spotcast-proto` | Message types shared by the engine and its clients |
-| `spotcast-core` | Storage, scanning, watching, extraction, search and ranking |
-| `spotcast-models` | Image, text and OCR models |
-| `spotcast-platform` | Code that differs by operating system |
-| `spotcast-engine` | The `spotcastd` background service |
-| `spotcast-cli` | The `spotcast` command |
-| `app/src-tauri` (`spotcast-launcher`) | The launcher window (Tauri, React page in `app/`), controlled over its own socket; see [LAUNCHER.md](LAUNCHER.md) |
+| `glimpseek-proto` | Message types shared by the engine and its clients |
+| `glimpseek-core` | Storage, scanning, watching, extraction, search and ranking |
+| `glimpseek-models` | Image, text and OCR models |
+| `glimpseek-platform` | Code that differs by operating system |
+| `glimpseek-engine` | The `glimpseekd` background service |
+| `glimpseek-cli` | The `glimpseek` command |
+| `app/src-tauri` (`glimpseek-launcher`) | The launcher window (Tauri, React page in `app/`), controlled over its own socket; see [LAUNCHER.md](LAUNCHER.md) |
 
-`spotcast-core` does not depend on `spotcast-models`. It defines the interfaces it needs, and the engine connects the two. Storage and search can then be tested without downloading a model.
+`glimpseek-core` does not depend on `glimpseek-models`. It defines the interfaces it needs, and the engine connects the two. Storage and search can then be tested without downloading a model.
 
-Only `spotcast-platform` may contain operating-system-specific code, apart from the socket type in the engine and CLI.
+Only `glimpseek-platform` may contain operating-system-specific code, apart from the socket type in the engine and CLI.
 
 ## Indexing
 
@@ -61,7 +61,7 @@ These are goals, not measurements. Measured results will be published in `eval/r
 
 ## Privacy and safety
 
-- Files are opened read-only. Spotcast never changes, moves or deletes them.
+- Files are opened read-only. Glimpseek never changes, moves or deletes them.
 - Searches and file contents never leave the computer. The only network use is downloading models, which are checked against known checksums.
 - The socket is accessible only to the current user. There is no network listener.
 - SSH keys, browser profiles and similar locations are skipped by default.

@@ -15,12 +15,12 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use spotcast_platform::apps::{self, AppError, LaunchCommand};
-use spotcast_platform::launch;
-use spotcast_platform::open::{self, OpenError};
-use spotcast_platform::open_at::Location;
-use spotcast_platform::paths;
-use spotcast_proto::{Body, FileRef, ReplyBody, error_code};
+use glimpseek_platform::apps::{self, AppError, LaunchCommand};
+use glimpseek_platform::launch;
+use glimpseek_platform::open::{self, OpenError};
+use glimpseek_platform::open_at::Location;
+use glimpseek_platform::paths;
+use glimpseek_proto::{Body, FileRef, ReplyBody, error_code};
 use tauri::AppHandle;
 
 use crate::bridge;
@@ -320,11 +320,11 @@ pub async fn launch_app(app: AppHandle, id: String) -> Result<(), String> {
 mod tests {
     use std::cell::RefCell;
 
-    use spotcast_platform::open_at::MAX_POSITION;
+    use glimpseek_platform::open_at::MAX_POSITION;
 
     use super::*;
 
-    const ENGINE_DOWN: &str = "The search engine is not running. Start it with `spotcastd`.";
+    const ENGINE_DOWN: &str = "The search engine is not running. Start it with `glimpseekd`.";
 
     /// Records what it is asked and answers `Resolve` with `resolve`, and `Used` with done.
     struct FakeEngine {

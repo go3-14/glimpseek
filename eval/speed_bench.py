@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Speed and memory of the real `spotcastd`, measured through its socket.
+"""Speed and memory of the real `glimpseekd`, measured through its socket.
 
 Run by `eval/run_speed.sh` after the release build, not by hand. It needs only the standard
 library. It writes a Markdown table and a JSON file, and checks the rows against
 `eval/speed_limits.json`.
 
 The corpus is made up, in a folder on disk (`--work`), and the models are the real ones from
-`SPOTCAST_MODELS_DIR`. Text files are read by the engine, so text indexing is real. The photo and
+`GLIMPSEEK_MODELS_DIR`. Text files are read by the engine, so text indexing is real. The photo and
 passage vectors are made up and written into the database while the engine is stopped; the
 engine then searches them with the real query models. A made-up vector gives meaningless scores,
 but the time to search it is real.
 
-Only the engine's own memory is read: VmRSS of the `spotcastd` process, from /proc.
+Only the engine's own memory is read: VmRSS of the `glimpseekd` process, from /proc.
 """
 
 import argparse
@@ -144,7 +144,7 @@ RUNNING = []
 
 
 class Engine:
-    """One `spotcastd` process, with its own data folder and socket."""
+    """One `glimpseekd` process, with its own data folder and socket."""
 
     def __init__(self, binary, work, models):
         self.binary = binary
@@ -159,9 +159,9 @@ class Engine:
     def env(self):
         env = dict(os.environ)
         env.pop("XDG_RUNTIME_DIR", None)
-        env["SPOTCAST_DATA_DIR"] = self.data
-        env["SPOTCAST_SOCKET"] = self.socket
-        env["SPOTCAST_MODELS_DIR"] = self.models
+        env["GLIMPSEEK_DATA_DIR"] = self.data
+        env["GLIMPSEEK_SOCKET"] = self.socket
+        env["GLIMPSEEK_MODELS_DIR"] = self.models
         return env
 
     def start(self, timeout=120.0):
@@ -181,11 +181,11 @@ class Engine:
         deadline = began + timeout
         while True:
             if self.proc.poll() is not None:
-                raise RuntimeError("spotcastd exited while starting")
+                raise RuntimeError("glimpseekd exited while starting")
             if os.path.exists(self.socket) and self.connect():
                 return time.perf_counter() - began
             if time.perf_counter() > deadline:
-                raise RuntimeError("spotcastd did not answer in time")
+                raise RuntimeError("glimpseekd did not answer in time")
             time.sleep(0.005)
 
     def connect(self):
@@ -483,7 +483,7 @@ def run_measurements(args):
     rng = Rng(args.seed)
     docs = os.path.join(args.work, "docs")
     os.makedirs(docs, exist_ok=True)
-    binary = os.path.join(args.bin_dir, "spotcastd")
+    binary = os.path.join(args.bin_dir, "glimpseekd")
     # The load is read before anything runs, and again at the end.
     details["machine"] = machine()
 
@@ -554,7 +554,7 @@ def run_measurements(args):
     # 2. Made-up picture and passage vectors, written while the engine is stopped.
     print("writing the made-up vectors ...", flush=True)
     photo_paths = make_photos(docs, args.photos)
-    counts = seed_database(os.path.join(args.work, "data", "spotcast.db"), docs, photo_paths, rng)
+    counts = seed_database(os.path.join(args.work, "data", "glimpseek.db"), docs, photo_paths, rng)
     details["seeded"] = counts
 
     # 3. The full index: start time, idle memory, and the searches.

@@ -5,7 +5,7 @@ How the background engine stores, finds and searches files. `ARCHITECTURE.md` ha
 ## Rules that hold everywhere
 
 1. **SQLite is the only source of truth.** Anything held in memory can be rebuilt from it.
-2. **Spotcast never changes a user's files.** They are opened read-only.
+2. **Glimpseek never changes a user's files.** They are opened read-only.
 3. **A missing file is not always a deleted file.** Entries are removed only when the folder that held them was read successfully.
 4. **Results and job completion are saved in one transaction.** Being killed at any point loses no work that was reported as done.
 5. **File events are only hints.** The watcher says where to look; the scanner decides what is true.
@@ -13,11 +13,11 @@ How the background engine stores, finds and searches files. `ARCHITECTURE.md` ha
 
 ## Database
 
-One file, `spotcast.db`, in the Spotcast data folder.
+One file, `glimpseek.db`, in the Glimpseek data folder.
 
 - Write-ahead logging, `synchronous = NORMAL`, foreign keys on, 5 second busy timeout.
 - One writer connection behind a lock. Any number of read-only connections, so searching never waits for indexing.
-- The version is kept in `user_version`. Each migration runs in one transaction that also sets the version. A database from a newer Spotcast is refused and left untouched.
+- The version is kept in `user_version`. Each migration runs in one transaction that also sets the version. A database from a newer Glimpseek is refused and left untouched.
 - `application_id` marks the file as ours, so another program's database is refused.
 
 ### Tables
@@ -54,26 +54,26 @@ Being killed loses nothing that was reported as done (rule 4, and WAL). This sec
 
 **Stopping.** A clean stop (SIGTERM or SIGINT) takes a few seconds at most and uses up no attempt. The PDF readers (text and page pictures) are killed by the engine, and their job is queued again with no wait and without counting the try. Embedding stops between slices and photos between groups, keeping what was saved. Other work, such as reading the text of one picture, is finished first. `systemctl stop` and Ctrl-C also signal the PDF child programs; they catch the signal and go on, so the signal alone never looks like a broken file. Work that takes longer than the service manager's 20 seconds is killed, and counts like a crash.
 
-**Kills and attempts.** A job in work during four kills is marked failed although its file may be fine. It takes four kills that each land in the same job, after waits of 10 seconds, 1 minute and 10 minutes, with nothing saved in between. A scanned PDF or a long document starts again at no attempts each time it saves a page or a slice, so only a page or a passage that brings the engine down every time runs out. `spotcast retry` or a change to the file queues it again.
+**Kills and attempts.** A job in work during four kills is marked failed although its file may be fine. It takes four kills that each land in the same job, after waits of 10 seconds, 1 minute and 10 minutes, with nothing saved in between. A scanned PDF or a long document starts again at no attempts each time it saves a page or a slice, so only a page or a passage that brings the engine down every time runs out. `glimpseek retry` or a change to the file queues it again.
 
 **Running marker.** `engine.running` is made in the data folder after the lock is taken and removed at the end of a clean stop. Finding it at start means the last run did not end cleanly.
 
 **Check.** Only after an unclean end: `PRAGMA quick_check`, `PRAGMA foreign_key_check`, and FTS5's integrity check with the comparison against the stored text. If only the keyword index is wrong it is built again (`'rebuild'`) and everything is checked again. These checks cannot see bytes changed inside a stored vector or thumbnail: there are no checksums. On a database of 1 GB (80,000 files) they took 6.0 s in a release build, and the engine does not answer during them. A start after a clean stop does none of this.
 
-**Clients during the check.** The engine listens before it opens the index, so `spotcast search`, `status` and the other commands wait for the check to end and then answer. A second `spotcastd` says that Spotcast is already running. The launcher gives a `hello` 2 seconds, so it then says that the engine is starting, tries again, and connects by itself when the check ends.
+**Clients during the check.** The engine listens before it opens the index, so `glimpseek search`, `status` and the other commands wait for the check to end and then answer. A second `glimpseekd` says that Glimpseek is already running. The launcher gives a `hello` 2 seconds, so it then says that the engine is starting, tries again, and connects by itself when the check ends.
 
 **Repair.** A database that fails the check, or that SQLite calls corrupt while it is opened or first read, is made again:
 
 1. The folders (path and the picture text switch), settings and usage are read from the damaged file, each table on its own, and checked as if the user had just given them. A chosen folder that cannot be seen now, such as an unplugged drive, is kept.
-2. They are written to `spotcast-new.db`. When it is complete it is renamed to `spotcast-rebuilt.db`.
-3. The damaged files move to `spotcast-damaged.db`, and the new one takes the name `spotcast.db`. A start that finds `spotcast-rebuilt.db` finishes this step, so a kill at any point loses nothing.
+2. They are written to `glimpseek-new.db`. When it is complete it is renamed to `glimpseek-rebuilt.db`.
+3. The damaged files move to `glimpseek-damaged.db`, and the new one takes the name `glimpseek.db`. A start that finds `glimpseek-rebuilt.db` finishes this step, so a kill at any point loses nothing.
 4. The normal scan builds the index again. Until the next start `status` says that the index was damaged, or that not all folders could be read from it.
 
 **The damaged copy** holds the text of the user's files and may be gigabytes, so it is removed, with its `-wal` and `-shm`, as soon as the new database is in use. The exception is a repair that could not read all the folders: then it is kept and `status` names it. It is removed at the next start that has a chosen folder; with none, it stays until there is one. This is looked at on every start, so a kill at any point cannot leave it behind.
 
 Never repaired: a database from a newer version, a file that is not ours, and any failure that is not damage (a full disk, a locked file, permissions). A file whose first 100 bytes are destroyed cannot be told from a foreign one, so it is refused with a message that names it and says to move it away.
 
-**Damage while running** is logged once and `status` says "The index is damaged. Restart Spotcast to rebuild it." The marker is then kept at stop, so the next start checks.
+**Damage while running** is logged once and `status` says "The index is damaged. Restart Glimpseek to rebuild it." The marker is then kept at stop, so the next start checks.
 
 ## Scanning
 
@@ -120,7 +120,7 @@ A partial scan uses the same walk, limited to the folders that changed, so both 
 
 PDF, DOCX and PPTX files give text as plain files do, in the same `sections` table. A section belongs to one page, slide or chapter: `page` is the page or slide number, `heading` the slide title or the nearest heading, and `start_line` is empty. A part longer than 32 KiB is cut into several sections with the same page and heading.
 
-**Word and PowerPoint** (`crates/spotcast-core/src/office/`). Both are read from disk with seeking, never extracted, never loaded whole. Each part is read through a counter of its decompressed bytes, because the sizes in the zip headers are not trusted.
+**Word and PowerPoint** (`crates/glimpseek-core/src/office/`). Both are read from disk with seeking, never extracted, never loaded whole. Each part is read through a counter of its decompressed bytes, because the sizes in the zip headers are not trusted.
 
 - **DOCX.** A section starts at each heading paragraph. A heading is a paragraph whose style has an outline level from 0 to 5, or whose style name is "Title" or "heading 1" to "heading 6". The names are English in every language, so a translated style id still works. A style is also a heading through `basedOn`, with a loop guard. A direct outline level counts too. Text before the first heading has no heading. Tables give one line per row, with cells separated by tabs, and nested tables are included. Tabs and line breaks are kept, and a non-breaking hyphen is `-`. Deleted text and field codes are not read. Of a compatibility choice only the first choice is read, so a text box is not read twice. Footnotes and endnotes come last, under the headings "Footnotes" and "Endnotes". Comments, headers and footers are left out.
 - **PPTX.** One section per slide, numbered from `firstSlideNum` in the order of the presentation, not by file name. Hidden slides are counted. The heading is the title placeholder. The text is the title, then the other shapes in document order (groups included, tables with one line per row and tabs between cells), then the speaker notes after a blank line. Slide numbers, dates, headers and footers are left out. SmartArt and charts are not read.
@@ -130,12 +130,12 @@ PDF, DOCX and PPTX files give text as plain files do, in the same `sections` tab
 
 - A document over 200 MB is found by name only. `TextFormat::of` decides which reader a file gets, from its kind, size and name.
 - PDFs have a job kind of their own, `pdf`, because they need a library that may be missing. DOCX and PPTX use `text` jobs. The `contents` setting switches both off, and `status` counts both as text.
-- Documents found before Spotcast could read them are queued when the engine starts.
+- Documents found before Glimpseek could read them are queued when the engine starts.
 - A document that cannot be read (encrypted, damaged, or over a limit) loses its old text and its job is marked failed, with a reason that does not name the file.
 
-**PDF reading** (decision 14). pdfium is a C++ library, so it never runs inside the engine. For each PDF the engine starts its own program as a child, `spotcastd --read-pdf LIBRARY`, and gives it the path on stdin. The child loads pdfium, prints one JSON line per page and exits.
+**PDF reading** (decision 14). pdfium is a C++ library, so it never runs inside the engine. For each PDF the engine starts its own program as a child, `glimpseekd --read-pdf LIBRARY`, and gives it the path on stdin. The child loads pdfium, prints one JSON line per page and exits.
 
-- The library is downloaded only by `spotcast documents setup` (which also fetches the text model), pinned by size and SHA-256 (`spotcast-models`, `pdfium.rs`). Until it is there, PDF jobs stay queued and blocked, and `status` says how to get it. Other documents are not affected.
+- The library is downloaded only by `glimpseek documents setup` (which also fetches the text model), pinned by size and SHA-256 (`glimpseek-models`, `pdfium.rs`). Until it is there, PDF jobs stay queued and blocked, and `status` says how to get it. Other documents are not affected.
 - Each line is `{"page":N,"text":"...","scanned":bool}`. A page that cannot be read is empty; a document where every page fails is damaged. The end is `{"done":true}`, or `{"error":"encrypted"|"damaged"|"library"}`. The child never writes to stderr.
 - A word split over a line end is joined: pdfium drops the hyphen and marks the break with U+0002, which is removed. Other line ends are kept as they are.
 - `scanned` is true when a page has fewer than 16 characters that are not spaces and one picture covers at least half of the page. The pages are saved in `scanned_pages`, and then read by OCR (see Scanned pages).
@@ -146,7 +146,7 @@ PDF, DOCX and PPTX files give text as plain files do, in the same `sections` tab
 **Scanned pages** (`scanned_pdf.rs`, `scanned.rs`). The OCR of a scanned page of a PDF. It uses the folder's switch for text in pictures and scans (`read_images`), and the `contents` setting, which is the only setting it depends on (not `photos`). It uses the same reader.
 
 - **Queued** when a PDF is read and its folder has the switch on, when the switch is turned on, when a moved PDF is put in a folder that has it on, when a PDF is touched but its contents are unchanged, and at start for pages with no mark or another key. A new reader key queues the failed ones once, as for pictures. Each queueing goes through `scanned::requeue_unread`, which queues one job only when pages are unread and no scanned page job exists in any state, so pages already read are never read again.
-- **One page per job**, the lowest page not read with the current key, at priority -4, below everything else. The page is drawn by a child program, `spotcastd --render-pdf-page LIBRARY`, which gets the page number and the path on stdin and prints one header line with the width and height, then the RGB bytes. The longer side is at most 2400 pixels, and the page is never drawn above 200 dpi. The parent checks the size before it allocates, never takes more than 2400 x 2400 x 3 bytes, and kills the child after 30 seconds. The page is then read with the shared reader.
+- **One page per job**, the lowest page not read with the current key, at priority -4, below everything else. The page is drawn by a child program, `glimpseekd --render-pdf-page LIBRARY`, which gets the page number and the path on stdin and prints one header line with the width and height, then the RGB bytes. The longer side is at most 2400 pixels, and the page is never drawn above 200 dpi. The parent checks the size before it allocates, never takes more than 2400 x 2400 x 3 bytes, and kills the child after 30 seconds. The page is then read with the shared reader.
 - **Saving.** The check that the job still stands, the removal of the page's old OCR text, the new text with the page number and `ocr = 1`, and the mark of the page are one transaction. Then the job goes back to the queue (`Unfinished`), and the next page runs. After the last page the file is embedded again, once, if its OCR text has no passages yet.
 - **Failures.** A page that cannot be drawn, or that the reader fails on, is marked read with no text, so one bad page does not stop the rest. A missing library or reader makes the job wait, blocked, and it is not counted as work left.
 - **Changes.** A file whose size or modified time differs from its row is not read: the job ends and the scanner queues the file again. A changed file loses its OCR text and marks with its other text. Switching the folder off removes the OCR text, the marks and the job in one transaction. The embed state is cleared, and the PDF is embedded again, only when OCR sections were actually removed; a PDF with nothing read is left alone. The PDF's own text is never removed by OCR.
@@ -158,7 +158,7 @@ PDF, DOCX and PPTX files give text as plain files do, in the same `sections` tab
 
 A passage is a byte range of one section, short enough for the text model. Passages are never stored as text: `passages` holds `(section_id, ord, start_byte, end_byte)` and the text is sliced from `sections.text` when needed (`passages::text_of`, which returns an error, never a panic, for a range that no longer fits). They are always rebuilt from `sections`, so nothing else must keep them in step. A rewritten section is deleted and inserted again, and `ON DELETE CASCADE` drops its passages and their vectors. Never use `INSERT OR REPLACE` on `sections` or `passages`. `passages::replace` deletes and inserts in the caller's transaction.
 
-The splitter (`crates/spotcast-core/src/passages.rs`) is pure and knows no model. A `TokenCounter` gives the byte range of every token the model would read, and the number of special tokens it adds. `spotcast-models` has `HfTokenCounter` for a `tokenizer.json` (truncation and padding off); the engine adapts it (`passage_tokens`) because the core must not depend on the models crate.
+The splitter (`crates/glimpseek-core/src/passages.rs`) is pure and knows no model. A `TokenCounter` gives the byte range of every token the model would read, and the number of special tokens it adds. `glimpseek-models` has `HfTokenCounter` for a `tokenizer.json` (truncation and padding off); the engine adapts it (`passage_tokens`) because the core must not depend on the models crate.
 
 - **Size.** `ChunkConfig` has `max_tokens` 256, `overlap_tokens` 32 and `model_max_tokens` 512. A passage has at most `min(max_tokens, model_max_tokens - overhead - prefix_tokens)` content tokens, where `prefix_tokens` is the room the caller keeps for a heading and a query or passage prefix. So `tokens + prefix + overhead` never exceeds the model limit. Small passages rank sharper; the overlap keeps a sentence cut at an edge whole in one passage. The overlap must be less than half the size.
 - **Where to cut.** In the second half of the window, the best of: a blank line, a line end, the end of a sentence (`.` `!` `?` followed by white space, or `。` `！` `？`; not "3.14", an initial or a short form such as "Dr."), any white space. The latest cut of the best kind wins. If the second half has none, the first half is searched. If there is no white space at all (a base64 blob, Chinese without spaces and without full stops), the cut is at a token edge.
@@ -171,7 +171,7 @@ The splitter (`crates/spotcast-core/src/passages.rs`) is pure and knows no model
 
 Passage vectors make meaning search possible (see Searching).
 
-- **Model.** The engine uses all-MiniLM-L6-v2 at int8 (decision 15), with the key `minilm-l6/int8/v1` (`passage_model.rs`). Passages are embedded one per call to the encoder, which is batch size 1: the benchmark found it the fastest, and an int8 vector then does not depend on the passages next to it. The model's files are downloaded by `spotcast documents setup`, about 24 MB.
+- **Model.** The engine uses all-MiniLM-L6-v2 at int8 (decision 15), with the key `minilm-l6/int8/v1` (`passage_model.rs`). Passages are embedded one per call to the encoder, which is batch size 1: the benchmark found it the fastest, and an int8 vector then does not depend on the passages next to it. The model's files are downloaded by `glimpseek documents setup`, about 24 MB.
 - **Keys.** A passage model has a key, such as `minilm-l6/int8/v1`. A new model, or a new way of cutting, gets a new key. A file's passages were cut for one key, so an index holds the vectors of its own key only. When the key changes, each file is cut and embedded again, and the old passages go with their vectors.
 - **Jobs.** An embed job is one file, with priority -2, below text and photos. Text that is stored with sections queues one. An unchanged hash changes nothing. A file that is emptied, cleared, or removed loses its row, passages, vectors and job (`embed::forget` is called wherever sections are deleted). At start, files with text and no finished passages for the key get a job, unless they already have one in any state.
 - **OCR text needs words.** Text read from a picture or a scanned page (a section with `ocr` = 1, and every section of an image file) gets passages only if it has at least three words of three letters or more (`embed::enough_ocr_words`, `OCR_MIN_WORDS`, `OCR_MIN_LETTERS`). Words are runs of Unicode letters. Stray labels such as "A" or "8037 8037" get no passages, and their file is done with nothing to embed, so nothing is retried or waits in `status`. The reason is measured: over 943 short queries, a picture with 0 or 1 such words was right 2% of the time (chance 1.4%), 3 words 6%, 4 words 13%. Keyword search is not changed: it reads the section text itself, so "STOP" is still found by its word. Text of documents is not changed.
@@ -183,7 +183,7 @@ Passage vectors make meaning search possible (see Searching).
   4. When none are left, the row is marked done. If some passages failed and none are left, the job fails with the permanent error; the vectors of the others stay.
 - **Length.** The splitter's token counts are estimates inside a word. Each passage is then counted exactly by the model. A passage with more than 256 content tokens is split again with half the size, down to 16 tokens. Text is never cut silently: a passage that is still too long fails the file.
 - **Failures.** A slice that fails is tried one passage at a time. A passage that fails alone is a permanent error for that passage, and the others are saved. A vector the model gives as zero or as not finite counts the same way. A failed model load is temporary. Errors never contain text or file names. A failed embed job is not counted in `failed` or listed by `failures`. It is counted as `meaning.failed` instead, so the user sees it. `retry_failed` queues it again.
-- **Missing model.** Jobs wait, blocked, and are not counted as text left. `status` says `meaning.model` is `missing`, and the hint is `spotcast documents setup`. `check_models` starts them.
+- **Missing model.** Jobs wait, blocked, and are not counted as text left. `status` says `meaning.model` is `missing`, and the hint is `glimpseek documents setup`. `check_models` starts them.
 - **Index.** `PassageIndex` keeps the vectors of its key in memory. Before a search, rows with a higher `seq` are read. Hits are grouped by file in memory, and only the best passage of each file is checked against the database, by passage and `seq`. If it is gone, it is forgotten and the search is repeated. A search returns at most `limit` files, each once with its best passage. It asks for more passages until enough files are found, so one long file cannot push others out. Files that are removed are freed from memory.
 - **Settings.** `contents` off stops embed jobs too.
 
@@ -191,7 +191,7 @@ Passage vectors make meaning search possible (see Searching).
 
 Photos can be found by a description. The photo model turns a picture into a vector, the text model turns a query into one, and the closest vectors win. Both are halves of SigLIP2 (decision 10).
 
-**Models.** The engine never downloads anything. If the model files are missing, photos are still listed by name, their jobs wait without counting as work that is left, and `status` says how to get the files: `spotcast photos setup`.
+**Models.** The engine never downloads anything. If the model files are missing, photos are still listed by name, their jobs wait without counting as work that is left, and `status` says how to get the files: `glimpseek photos setup`.
 
 **Which files.** JPEG, PNG, WebP, GIF (first frame) and BMP, chosen by extension and only if the contents may be read. Other picture formats are found by name only. A picture whose longer side is under 128 pixels is most likely an icon. Its size is stored, but it gets no vector or thumbnail.
 
@@ -216,11 +216,11 @@ Photos can be found by a description. The photo model turns a picture into a vec
 - Photos are a list of their own in the results, beside names and contents. The scores cannot be compared, and a common word would otherwise push every photo out of the list.
 - The text model is loaded by the first search, or by a `warm_up` message when the launcher opens, and unloaded after 10 minutes without a search. Names and contents never wait for it.
 - `warm_up` starts loading the text model and replies `done` at once. A search with `photos: false` leaves photos out.
-- `similar` finds photos like one photo. The photo's stored vector is the query, so no model is loaded, and the photo itself is never in the list. The file must be in a searched folder, be a photo Spotcast reads, be indexed and not be an icon, and otherwise the reply says which. Its minimum score is set from measurements, because picture-to-picture scores are on another scale than text-to-picture ones.
+- `similar` finds photos like one photo. The photo's stored vector is the query, so no model is loaded, and the photo itself is never in the list. The file must be in a searched folder, be a photo Glimpseek reads, be indexed and not be an icon, and otherwise the reply says which. Its minimum score is set from measurements, because picture-to-picture scores are on another scale than text-to-picture ones.
 
 ## Text in pictures
 
-Text in a picture (a screenshot, a scan, a photo of a page) can be searched like the text of a file. It is opt-in per folder and off by default, also for folders that were added before this version. The reader is PP-OCRv6 small (ONNX, engine key `ppocrv6-small/v1`), installed with `spotcast ocr setup` (about 31 MB). Until it is installed, the pictures wait.
+Text in a picture (a screenshot, a scan, a photo of a page) can be searched like the text of a file. It is opt-in per folder and off by default, also for folders that were added before this version. The reader is PP-OCRv6 small (ONNX, engine key `ppocrv6-small/v1`), installed with `glimpseek ocr setup` (about 31 MB). Until it is installed, the pictures wait.
 
 - **Storage.** The text read goes into `sections`, the same table as the text of a file, so keyword and meaning search need no change. A picture found by its text is an ordinary `contents` result with kind `image`. Its preview is still the picture. The content hash of `files` belongs to the photo job and is never used here. `image_text` keeps one row per picture: the reader's key and the hash of the contents it was read from. A row exists even when no text was found.
 - **Reader.** `OcrSource` in `image_text.rs` looks for the installed files in the model folder, never downloads, and loads the reader with the photo model's thread count. The ONNX memory arena is off for it (see `eval/reports/2026-12-22-ocr.md`). With the engine's allocator setting, the reader takes about 56 s for 15 screens; the benchmark program, which does not set it, is faster (see the report's "Speed in the engine" section). In the benchmark the peak was 487 MiB and the resident size about 150 MiB while reading; the real-picture test (`tests/real_image_text.rs`, release build, one process) measured 74 MB after reading 20 pictures and 39 MB after unloading. Of 17 pictures with a distinctive word of their ground truth, 14 were found by that word: all 10 screens, and 4 of 7 photos. The three misses were photos (`boliden`, `brewing`, `aastralmedia`).
@@ -238,7 +238,7 @@ Text in a picture (a screenshot, a scan, a photo of a page) can be searched like
 - **Meaning.** The query is embedded with the text model of the passages (MiniLM, in its query role) and compared with every passage vector. Each file counts once, with its best passage, and at most 20 files are found. A passage needs a score of 0.30 (decision 16), so a search with no good match shows none. Meaning is searched only if the text may be a description (the rule for photos above), has no double quote (quotes mean "this exact text"), the model is installed and there are passage vectors. Filters narrow it like the rest.
 - A newer query from the same client cancels the older one.
 
-**One list** (`crates/spotcast-engine/src/merge.rs`)
+**One list** (`crates/glimpseek-engine/src/merge.rs`)
 
 1. Name matches of the tiers exact, start, word start and contains, in the order of the names search. So an exact name is always on top.
 2. Everything else, by reciprocal rank fusion: the score of a file is the sum of 1/(60 + rank) over three lists, keyword hits, meaning hits and weak name matches (path, fuzzy, spelling). The files of part 1 are not in these lists. Keyword and meaning ranks start at 1. The ranks of the weak names continue after the keyword hits: with K keyword hits, weak name i has rank K + i. Equal scores are ordered by keyword rank, then name rank, then meaning rank, then path.
@@ -255,7 +255,7 @@ So with no keyword hits a mistyped name stays on top, and weak names never push 
 
 - The query model for meaning is loaded by the first search that needs it, or by `warm_up`, and unloaded after 10 minutes without a search. It is separate from the one the embed job uses. If it cannot be loaded or run, the search works without it and `status` lists a problem.
 
-**Filters** (`crates/spotcast-core/src/filters.rs`)
+**Filters** (`crates/glimpseek-core/src/filters.rs`)
 
 - `type:`, `is:`, `in:` and `modified:` are taken out of the query before anything is searched. A word that is not a valid filter stays in the text exactly as typed.
 - Several `type:` filters mean any of them. Each `in:` and each `modified:` must match. A file is never inside itself.
@@ -264,9 +264,9 @@ So with no keyword hits a mistyped name stays on top, and weak names never push 
 - A query with filters and no words gives the newest matching names, in one complete reply with the reason `filter`. No photos are looked for when no picture can pass.
 - A photo found through the filters is checked against them again, after the database check.
 
-**Applications** (`crates/spotcast-core/src/apps.rs`, `crates/spotcast-engine/src/apps.rs`)
+**Applications** (`crates/glimpseek-core/src/apps.rs`, `crates/glimpseek-engine/src/apps.rs`)
 
-- The list comes from the desktop entries of the platform (`spotcast-platform`). Hidden and `NoDisplay` entries, entries for other desktops and entries whose `TryExec` is missing are not listed.
+- The list comes from the desktop entries of the platform (`glimpseek-platform`). Hidden and `NoDisplay` entries, entries for other desktops and entries whose `TryExec` is missing are not listed.
 - A search finds apps only if its request has `apps: true` and the query has no filter. At most 8 apps are sent, in every reply of that search, from the first.
 - Names use the same tiers as files, except that fuzzy matching needs 3 characters or more. A match on the generic name or a keyword comes after word-start name matches and has no highlight.
 - Within a tier apps are ordered by usage, then match score, then name, then id. A blank query gives apps by usage, then name.
@@ -280,7 +280,7 @@ So with no keyword hits a mistyped name stays on top, and weak names never push 
 
 ## Broken and hostile files
 
-Every reader of a file has limits, and a file that breaks one is refused. For a document, its old text is removed and its job fails, as for a damaged file. No reader blocks, and no reader keeps more than the limits allow. The fuzz harnesses (`fuzz_office`, `fuzz_pictures`, `fuzz_pdfs`) and the hand-made files (`hostile_office`, `hostile_pictures`, `hostile_pdfs`, `hostile_folders`) check this, with seeds that repeat (`SPOTCAST_FUZZ_SEED`, `SPOTCAST_FUZZ_CASES`, `SPOTCAST_FUZZ_START`).
+Every reader of a file has limits, and a file that breaks one is refused. For a document, its old text is removed and its job fails, as for a damaged file. No reader blocks, and no reader keeps more than the limits allow. The fuzz harnesses (`fuzz_office`, `fuzz_pictures`, `fuzz_pdfs`) and the hand-made files (`hostile_office`, `hostile_pictures`, `hostile_pdfs`, `hostile_folders`) check this, with seeds that repeat (`GLIMPSEEK_FUZZ_SEED`, `GLIMPSEEK_FUZZ_CASES`, `GLIMPSEEK_FUZZ_START`).
 
 | Reader | Limit | Value | When it is reached |
 |---|---|---|---|
@@ -302,7 +302,7 @@ Every reader of a file has limits, and a file that breaks one is refused. For a 
 | PDF child | Output line | 8 MiB | Child killed |
 | PDF child | Text of one file | 32 MiB | Child killed |
 
-Named pipes, sockets and devices are never read. The files are opened without blocking (`spotcast-platform`, `regular::open_regular`), and the open file must be a regular file. This matters when a file is replaced after the scan. The jobs are tested end to end for this: a text file, a PDF and a picture replaced by a pipe after the scan end their jobs, lose their old text, and the next file is read.
+Named pipes, sockets and devices are never read. The files are opened without blocking (`glimpseek-platform`, `regular::open_regular`), and the open file must be a regular file. This matters when a file is replaced after the scan. The jobs are tested end to end for this: a text file, a PDF and a picture replaced by a pipe after the scan end their jobs, lose their old text, and the next file is read.
 
 A folder whose `.gitignore`, `.ignore` or `.git/info/exclude` is not a regular file (and not a folder) is not entered by the scan. Its entries, and the entries below it, are kept as they were. A `.gitignore` that is a folder is ignored as before.
 
@@ -334,7 +334,7 @@ One JSON object per line over a local socket that only the current user can open
 - `status` has `pdf` with `waiting` (PDF jobs queued, including blocked ones) and `library` (`ready` or `missing`). An engine that does not send it still parses.
 - `status` has `meaning` with `waiting` (embed jobs queued, including blocked ones), `failed` (embed jobs that failed) and `model` (`ready` or `missing`). `waiting` and `failed` are 0 while `contents` is off. An engine that does not send it still parses.
 - `set_folder` (`path`, `read_images`) switches text in the pictures of a chosen folder on or off and replies `folder`. A relative path replies `invalid`, and a folder that was not added replies `not_found`. Each folder in `folders` and in the `folder` reply has `read_images`, false when an older engine does not send it.
-- `status` has `image_text` with `waiting` (picture text jobs, counted while photos and contents are on, plus scanned page jobs, counted while contents are on; both include ones waiting for the reader), `folders` (how many folders have it switched on) and `model` (`ready` or `missing`). When a folder is on and the reader is missing, `problems` says to run `spotcast ocr setup`. An engine that does not send it still parses.
+- `status` has `image_text` with `waiting` (picture text jobs, counted while photos and contents are on, plus scanned page jobs, counted while contents are on; both include ones waiting for the reader), `folders` (how many folders have it switched on) and `model` (`ready` or `missing`). When a folder is on and the reader is missing, `problems` says to run `glimpseek ocr setup`. An engine that does not send it still parses.
 - `search` takes `apps` (default false, left out when false). When true, `results` carries `apps`, left out when empty.
 - A result from a document carries `page` (the slide number for a presentation) and `heading` (the slide title or the nearest heading), each left out when not known. Engines before the heading was added send no `heading`, and clients must cope with that.
 - `used` with `kind` `app` (key: an app id) or `file` (key: an indexed path) records an open and replies `done`. An unknown key replies `not_found`, and an unknown kind `invalid`.

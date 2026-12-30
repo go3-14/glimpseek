@@ -24,14 +24,14 @@ fn main() -> ExitCode {
     let options = match start::Options::from_args(std::env::args().skip(1)) {
         Ok(options) => options,
         Err(message) => {
-            eprintln!("spotcast-launcher: {message}");
+            eprintln!("glimpseek-launcher: {message}");
             return ExitCode::from(2);
         }
     };
     match start::run(options) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("spotcast-launcher: {e:#}");
+            eprintln!("glimpseek-launcher: {e:#}");
             ExitCode::FAILURE
         }
     }

@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use std::time::Duration;
 
-use spotcast_proto::{
+use glimpseek_proto::{
     Body, Line, Preview, ReplyBody, Request, encode_line, parse_reply, read_line,
 };
 use tauri::http::{self, HeaderValue, Response, StatusCode, header};
@@ -102,7 +102,7 @@ impl Media {
                 .name(format!("media-{n}"))
                 .spawn(move || worker(&for_worker));
             if spawned.is_err() {
-                eprintln!("spotcast-launcher: cannot start a media worker");
+                eprintln!("glimpseek-launcher: cannot start a media worker");
             }
         }
         Self { shared }
@@ -518,7 +518,7 @@ impl Cache {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use spotcast_proto::{PreviewContent, Reply, encode_line as encode, parse_request};
+    use glimpseek_proto::{PreviewContent, Reply, encode_line as encode, parse_request};
     use std::io::{BufRead, BufReader};
     use std::os::unix::net::{UnixListener, UnixStream};
     use std::sync::mpsc::{self, Receiver};
@@ -561,7 +561,7 @@ mod tests {
             self.reply(
                 hello.id,
                 ReplyBody::Hello {
-                    protocol: spotcast_proto::PROTOCOL,
+                    protocol: glimpseek_proto::PROTOCOL,
                     version: "test".into(),
                 },
             );
@@ -719,7 +719,7 @@ mod tests {
         peer.reply(
             id,
             ReplyBody::Error {
-                code: spotcast_proto::error_code::NOT_FOUND.into(),
+                code: glimpseek_proto::error_code::NOT_FOUND.into(),
                 message: "no thumbnail".into(),
             },
         );
@@ -813,7 +813,7 @@ mod tests {
         peer.reply(
             asked.id,
             ReplyBody::Error {
-                code: spotcast_proto::error_code::INVALID.into(),
+                code: glimpseek_proto::error_code::INVALID.into(),
                 message: "max_px is out of range".into(),
             },
         );

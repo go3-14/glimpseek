@@ -1,6 +1,6 @@
 # Launcher
 
-The launcher is a small window (`spotcast-launcher`, a Tauri app in `app/`) that shows a
+The launcher is a small window (`glimpseek-launcher`, a Tauri app in `app/`) that shows a
 search box. It is started once and then kept alive and hidden, so showing it is only a map
 call. The window holds the input, a row of views, the results and a footer. Photos have
 thumbnails, and a preview pane on the right shows the selected file or photo (see
@@ -18,15 +18,15 @@ and `onSelect(item)` on `App`).
   is ready (`page_ready`). A show asked for before that waits for it, so the first show
   never maps an empty window.
 - **Control socket.** `launcher.sock`, next to the engine's `engine.sock` (same rules:
-  `SPOTCAST_LAUNCHER_SOCKET`, otherwise `$XDG_RUNTIME_DIR/spotcast/`). It speaks JSON lines
-  (`spotcast-proto::launcher`): requests `toggle`, `show`, `hide`, `quit`; replies
+  `GLIMPSEEK_LAUNCHER_SOCKET`, otherwise `$XDG_RUNTIME_DIR/glimpseek/`). It speaks JSON lines
+  (`glimpseek-proto::launcher`): requests `toggle`, `show`, `hide`, `quit`; replies
   `done` with `visible`, or `error`. A request line is at most 1 KiB, a connection lives at
   most 5 seconds, and at most 8 are served at once, so junk, huge lines and silent
   clients cannot block the launcher.
 - **One launcher.** A lock file (`launcher.lock`) in the socket folder. A second
-  `spotcast-launcher` sends `show` to the first and exits 0.
-- **`spotcast toggle`.** Sends `toggle`. If nothing listens it starts `spotcast-launcher
-  --show` (next to `spotcast`, otherwise on the `PATH`) with no stdio and exits. The new
+  `glimpseek-launcher` sends `show` to the first and exits 0.
+- **`glimpseek toggle`.** Sends `toggle`. If nothing listens it starts `glimpseek-launcher
+  --show` (next to `glimpseek`, otherwise on the `PATH`) with no stdio and exits. The new
   launcher opens as soon as its page is ready.
 - **Show and hide rules** are in `app/src-tauri/src/machine.rs`, a state machine with no
   GTK or Tauri in it. Escape hides. Losing focus hides, except a focus loss that comes
@@ -36,7 +36,7 @@ and `onSelect(item)` on `App`).
 - **On show** the page focuses the input and selects its text. There is no animation.
 - **Windows** builds, but says it is unsupported for now (no sockets, issue #38).
 
-`SPOTCAST_LAUNCHER_TIMING=1` makes the launcher print to stderr, for each show,
+`GLIMPSEEK_LAUNCHER_TIMING=1` makes the launcher print to stderr, for each show,
 `show mapped_ms=...` (from reading the request to `show()` returning) and
 `show painted_ms=...` (to the first frame painted after it, reported by the page after two
 `requestAnimationFrame` calls).
@@ -96,7 +96,7 @@ the bidirectional overrides (U+202A to U+202E, U+2066 to U+2069) are shown as U+
 **Looking through photos.** If the engine's last reply has not come 300 ms after a keystroke,
 the photo section shows a quiet "Looking through photos…" until it does.
 
-`SPOTCAST_LAUNCHER_TIMING=1` also prints `results gen=N painted_ms=...`: from the input event
+`GLIMPSEEK_LAUNCHER_TIMING=1` also prints `results gen=N painted_ms=...`: from the input event
 in the page to the second frame after the first reply of that query was drawn.
 
 **Pictures found both ways.** The Files list has every result, pictures too. The Photos grid is in visual order: the highest score first, over the results that look like the query and the other photos together (`byScore`). Visual order was chosen because the tab order (looks-like results first, then photos) was lower on precision@5 and MRR for short queries (see the report `eval/reports/2026-12-23-blended-pictures.md`). The last reply puts the grid in its order; the selection stays on its picture, or on the first row if the user has not chosen one. All shows a picture once: under the files, only the photos that are not already among them. A picture found by its text says "Text in picture", and one that also looks like the query adds "looks like it": "Text in picture, looks like it". A picture found by its text does not also say "Similar meaning", to keep the label short; `also` still lists every reason. A picture has the same key in the Files list and in the grid, so the selection stays on it when the view changes. The last reply can move such a picture up; then the rows take its order and the selected row stays selected. The tab counts are what each tab shows, with each picture once in All.
@@ -152,9 +152,9 @@ Errors and sentences from the engine are shown as text. Logs never contain file 
 
 ### Results check (release build, nested Hyprland 0.56.2)
 
-Private engine (`SPOTCAST_DATA_DIR`, `SPOTCAST_SOCKET`, `SPOTCAST_LAUNCHER_SOCKET` in a
+Private engine (`GLIMPSEEK_DATA_DIR`, `GLIMPSEEK_SOCKET`, `GLIMPSEEK_LAUNCHER_SOCKET` in a
 temporary folder) with about 160 small text, Markdown, Rust and PDF-named files and 200 public
-photos. Typed with `wtype -s 250`; each query started from the empty box (`Escape`, then `spotcast
+photos. Typed with `wtype -s 250`; each query started from the empty box (`Escape`, then `glimpseek
 toggle`, which selects the old text).
 
 | Check | Result |
@@ -189,7 +189,7 @@ puts the focus back in the input. Typing closes it and the typed text goes to th
 menu acts on the item it was opened for, even if the results change meanwhile. The footer lists
 the main keys for the selected kind.
 
-**Opening at the match** (`crates/spotcast-platform/src/open_at.rs`). A PDF match opens at its
+**Opening at the match** (`crates/glimpseek-platform/src/open_at.rs`). A PDF match opens at its
 page, and a text, Markdown or code match at its line, when the file's default app is one of these.
 The page or line is counted from 1; the program is the one the desktop entry's `Exec` starts.
 
@@ -283,11 +283,11 @@ input takes it back when it closes. The view has these sections:
   once inline. Add takes `~/…` or an absolute path; suggestions are the folders that exist and are
   not chosen yet. Each folder has a "Read text in pictures and scans" checkbox (off by default, one
   switch per folder); the page says the text is read on this computer and that switching it off
-  removes it. A reader that is not installed is named with `spotcast ocr setup`, while photos and
+  removes it. A reader that is not installed is named with `glimpseek ocr setup`, while photos and
   contents are on.
 - *What to index*: two switches, "Text inside files" and "Photos by description" (role switch).
   With the model missing, the page says it needs a one-time download of about 690 MB and offers to
-  copy `spotcast photos setup`.
+  copy `glimpseek photos setup`.
 - *Excluded folders*: the list, add and remove. While the change is saved, "Saving…" shows; the
   form stays usable.
 - *On battery*: Slow down, Pause, Carry on (a radio group).
@@ -298,7 +298,7 @@ input takes it back when it closes. The view has these sections:
 - *Progress*: text and photos done and left, time left when known, Pause or Resume, the number of
   unreadable files with Show (up to 50, from `failures`) and Try again (`retry_failed`), and any
   problems the engine reports.
-- A sentence that starts at login with `spotcast service install`. Nothing here installs it.
+- A sentence that starts at login with `glimpseek service install`. Nothing here installs it.
 
 Changes are optimistic: the control shows the new value at once. All changes go through one queue
 (`EngineApi.mutate`), one at a time, and each change sends the newest values for its fields, so two
@@ -332,16 +332,16 @@ libjavascriptcoregtk-4.1-dev build-essential pkg-config`. Node 22 or newer.
 
 ```sh
 cd app && npm ci && npm run build && cd ..
-cargo build --release -p spotcast-launcher
+cargo build --release -p glimpseek-launcher
 ```
 
 Plain `cargo build` leaves the launcher out (`default-members`), so it needs no WebKit.
-Put `spotcast-launcher` next to `spotcast`, or on your `PATH`. In `app/`: `npm test`,
+Put `glimpseek-launcher` next to `glimpseek`, or on your `PATH`. In `app/`: `npm test`,
 `npm run lint` (`tsc --noEmit`).
 
 ## Hyprland
 
-The window's class is `spotcast-launcher`. These rules were checked against Hyprland
+The window's class is `glimpseek-launcher`. These rules were checked against Hyprland
 0.56.2 (`hyprctl keyword windowrule ...` accepts each of them and rejects unknown names):
 
 - `float`, `center`: a floating window in the middle of the monitor. Wayland programs
@@ -355,30 +355,30 @@ The window's class is `spotcast-launcher`. These rules were checked against Hypr
 `hyprland.conf`:
 
 ```
-windowrule = match:class ^spotcast-launcher$, float on
-windowrule = match:class ^spotcast-launcher$, center on
-windowrule = match:class ^spotcast-launcher$, no_anim on
-windowrule = match:class ^spotcast-launcher$, no_shadow on
-windowrule = match:class ^spotcast-launcher$, border_size 0
-bind = SUPER, SPACE, exec, spotcast toggle
+windowrule = match:class ^glimpseek-launcher$, float on
+windowrule = match:class ^glimpseek-launcher$, center on
+windowrule = match:class ^glimpseek-launcher$, no_anim on
+windowrule = match:class ^glimpseek-launcher$, no_shadow on
+windowrule = match:class ^glimpseek-launcher$, border_size 0
+bind = SUPER, SPACE, exec, glimpseek toggle
 ```
 
 Omarchy on Hyprland 0.56 (Lua, in `~/.config/hypr/apps.lua` or `bindings.lua`; the form is
 the one used in `/usr/share/omarchy/default/hypr/apps/*.lua`):
 
 ```lua
-o.window("^spotcast-launcher$", {
+o.window("^glimpseek-launcher$", {
   float = true,
   center = true,
   no_anim = true,
   no_shadow = true,
   border_size = 0,
 })
-o.bind("SUPER + SPACE", "Spotcast", "spotcast toggle")
+o.bind("SUPER + SPACE", "Glimpseek", "glimpseek toggle")
 ```
 
 `SUPER + SPACE` may already be taken; use `o.rebind` or another key. Start the launcher
-at login with `exec-once = spotcast-launcher` (Lua: `hl.exec_cmd("spotcast-launcher")`), so
+at login with `exec-once = glimpseek-launcher` (Lua: `hl.exec_cmd("glimpseek-launcher")`), so
 that even the first toggle is fast; otherwise the first toggle starts it.
 
 The Lua form was not run: the nested test below used the `hyprland.conf` form.
@@ -395,8 +395,8 @@ env -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE XDG_RUNTIME_DIR=$R \
 # control:  XDG_RUNTIME_DIR=$R HYPRLAND_INSTANCE_SIGNATURE=<folder in $R/hypr> hyprctl ...
 ```
 
-Start `foot`, then use a release build, `SPOTCAST_LAUNCHER_SOCKET` in the nested folder
-and `SPOTCAST_LAUNCHER_TIMING=1`. Time from starting `spotcast toggle` to the compositor's
+Start `foot`, then use a release build, `GLIMPSEEK_LAUNCHER_SOCKET` in the nested folder
+and `GLIMPSEEK_LAUNCHER_TIMING=1`. Time from starting `glimpseek toggle` to the compositor's
 `openwindow` event (read from `.socket2.sock`) and to the launcher's `painted_ms` line;
 check `hyprctl activewindow -j` after each open and close; send Escape with `wtype -k
 Escape`; take a picture with `grim`.
@@ -405,15 +405,15 @@ Escape`; take a picture with `grim`.
 
 | Step | Result |
 | --- | --- |
-| `spotcast toggle` to window mapped | median 6.4 ms, p95 9.0 ms, max 9.0 ms |
-| `spotcast toggle` to first painted frame | median 23.9 ms, p95 27.0 ms, max 27.0 ms |
-| `spotcast toggle` to window unmapped | median 3.9 ms, p95 5.6 ms, max 5.6 ms |
+| `glimpseek toggle` to window mapped | median 6.4 ms, p95 9.0 ms, max 9.0 ms |
+| `glimpseek toggle` to first painted frame | median 23.9 ms, p95 27.0 ms, max 27.0 ms |
+| `glimpseek toggle` to window unmapped | median 3.9 ms, p95 5.6 ms, max 5.6 ms |
 | Focused window while open | the launcher, 20 of 20 |
 | Focused window after closing | the other window, 20 of 20 |
 | Escape; losing focus | both hide, focus returns to the other window |
 | Toggle right after a focus loss | stays closed |
 
-Not under 100 ms: the very first show when the launcher is not running yet. `spotcast
+Not under 100 ms: the very first show when the launcher is not running yet. `glimpseek
 toggle` then starts it, and the window was mapped after about 500 ms (one measurement).
 Start the launcher at login to avoid that.
 
