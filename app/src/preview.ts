@@ -13,7 +13,7 @@ export const PREVIEW_MAX_PX = 1600;
 /** Tiles in a row of the photo grid while the pane is open. */
 export const GRID_WITH_PANE = 3;
 
-/** What the engine sends for a `preview` request. Mirrors `spotcast-proto`. */
+/** What the engine sends for a `preview` request. Mirrors `glimpseek-proto`. */
 export type WireContent =
   | { type: "text"; text: string; first_line: number; truncated: boolean }
   | { type: "image"; jpeg: string; width: number; height: number }

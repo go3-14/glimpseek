@@ -5,12 +5,12 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
-use spotcast_platform::instance::{self, LockError};
-use spotcast_platform::ipc::{Listener, Stream};
-use spotcast_platform::paths;
-use spotcast_platform::private::private_dir;
-use spotcast_proto::encode_line;
-use spotcast_proto::launcher::{LauncherReply, LauncherRequest, parse_launcher_reply};
+use glimpseek_platform::instance::{self, LockError};
+use glimpseek_platform::ipc::{Listener, Stream};
+use glimpseek_platform::paths;
+use glimpseek_platform::private::private_dir;
+use glimpseek_proto::encode_line;
+use glimpseek_proto::launcher::{LauncherReply, LauncherRequest, parse_launcher_reply};
 
 use crate::window;
 
@@ -40,9 +40,9 @@ impl Options {
     }
 }
 
-/// Whether `SPOTCAST_LAUNCHER_TIMING=1` asks for timings on stderr.
+/// Whether `GLIMPSEEK_LAUNCHER_TIMING=1` asks for timings on stderr.
 pub fn timing_enabled() -> bool {
-    std::env::var_os("SPOTCAST_LAUNCHER_TIMING").is_some_and(|v| v == "1")
+    std::env::var_os("GLIMPSEEK_LAUNCHER_TIMING").is_some_and(|v| v == "1")
 }
 
 pub fn run(options: Options) -> Result<()> {

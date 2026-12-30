@@ -54,7 +54,7 @@ FETCH_TEXT = SCRIPT_DIR / "fetch_text_sets.py"
 
 SEED = 20261222
 PILLOW_VERSION = "13.0.0"
-USER_AGENT = "spotcast-eval"
+USER_AGENT = "glimpseek-eval"
 TIMEOUT_SECONDS = 120
 ATTEMPTS = 4
 

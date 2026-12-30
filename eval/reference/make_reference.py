@@ -10,7 +10,7 @@ Run it from a throwaway environment outside the repo, for example:
     uv run --no-project --with-requirements eval/reference/requirements.txt \
         python -I eval/reference/make_reference.py \
         --clip-dir /path/to/clip --siglip-dir /path/to/siglip \
-        --out crates/spotcast-models/tests/fixtures
+        --out crates/glimpseek-models/tests/fixtures
 
 Each model directory is a snapshot of the pinned Hugging Face repo: it holds
 preprocessor_config.json, tokenizer.json, tokenizer_config.json and onnx/.
@@ -78,7 +78,7 @@ def detailed_canvas(w, h, seed, mode="RGB", noise=0.0):
         d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], outline=(255, 0, 0), width=2)
     d.polygon([(0, 0), (w // 5, 0), (0, h // 4)], fill=(255, 220, 0))  # top-left marker
     d.rectangle([w - w // 6, h - h // 8, w - 1, h - 1], fill=(0, 90, 255))  # bottom-right marker
-    d.text((w // 3, h // 3), "Spotcast", fill=(10, 10, 10))
+    d.text((w // 3, h // 3), "Glimpseek", fill=(10, 10, 10))
     if mode == "L":
         return ImageOps.grayscale(img)
     return img
@@ -121,7 +121,7 @@ FIXTURE_NAMES = [
 
 
 def load_like_a_viewer(path):
-    """The rules Spotcast follows: rotate by EXIF, then put transparency on white."""
+    """The rules Glimpseek follows: rotate by EXIF, then put transparency on white."""
     img = Image.open(path)
     img.load()
     img = ImageOps.exif_transpose(img)

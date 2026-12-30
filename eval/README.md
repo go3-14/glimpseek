@@ -35,7 +35,7 @@ Photos and the downloaded annotations are never committed. `eval/data/` is in
 
 ## Licences
 
-The COCO annotations, including the captions, belong to the COCO Consortium and are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The consortium does not own the photos. Each has its own licence chosen by its Flickr owner, and some do not allow commercial use or changes. Use of the photos must follow the Flickr Terms of Use. Spotcast uses this set only for local testing and does not redistribute it.
+The COCO annotations, including the captions, belong to the COCO Consortium and are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The consortium does not own the photos. Each has its own licence chosen by its Flickr owner, and some do not allow commercial use or changes. Use of the photos must follow the Flickr Terms of Use. Glimpseek uses this set only for local testing and does not redistribute it.
 
 ## Text sets
 
@@ -49,7 +49,7 @@ SHA-256 in the script.
   share-alike term.
 - **NFCorpus** (BEIR test split, the same sampling). The BEIR page and the NFCorpus homepage name no licence. The
   homepage says the data is free for academic use and that other uses of the NutritionFacts.org data need the
-  authors' consent. Spotcast uses it for local measurement only and does not redistribute it.
+  authors' consent. Glimpseek uses it for local measurement only and does not redistribute it.
 - **XQuAD** (commit `7d30520c717524000f0d9d2f9c10a069acd9d285`, English, German, Spanish, Hindi, Chinese). Licensed
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), which requires share-alike for derived data.
 
@@ -83,7 +83,7 @@ benchmark script into `eval/data/ocr/models`. Tesseract 5 is the system command 
 Run by hand before a release, never in CI: CI machines are too uneven for timings.
 
 - `eval/run_speed.sh` builds the release binaries, makes a corpus of made-up files in a folder on disk
-  (under `/var/tmp`, never in `/tmp`, which is in memory) and measures the real `spotcastd` through its
+  (under `/var/tmp`, never in `/tmp`, which is in memory) and measures the real `glimpseekd` through its
   socket: start times, indexing of names, text and pictures, search latency (first reply and last reply,
   median, p95 and worst), memory, and CPU used while idle for 30 seconds. It writes
   `eval/data/speed/speed.md` and `speed.json`. Use `--update-limits` to write new limits from the run, and
@@ -99,4 +99,4 @@ Run by hand before a release, never in CI: CI machines are too uneven for timing
 The corpus is made up: 100,000 file rows (20,000 with text, 10,000 pictures), and 100,000 passage vectors.
 The text is read by the engine, so text indexing is real. The picture and passage vectors are made up and
 written into the database while the engine is stopped, so their scores mean nothing, but the time to search
-them is real. The models are the real ones from `SPOTCAST_MODELS_DIR`.
+them is real. The models are the real ones from `GLIMPSEEK_MODELS_DIR`.

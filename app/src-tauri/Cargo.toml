@@ -1,5 +1,5 @@
 [package]
-name = "spotcast-launcher"
+name = "glimpseek-launcher"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ description = "The launcher window."
 build = "build.rs"
 
 [[bin]]
-name = "spotcast-launcher"
+name = "glimpseek-launcher"
 path = "src/main.rs"
 
 [features]
@@ -24,8 +24,8 @@ tauri-build = { version = "2", features = [] }
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-spotcast-platform = { path = "../../crates/spotcast-platform" }
-spotcast-proto = { path = "../../crates/spotcast-proto" }
+glimpseek-platform = { path = "../../crates/glimpseek-platform" }
+glimpseek-proto = { path = "../../crates/glimpseek-proto" }
 tauri = { version = "2", features = [] }
 
 [dev-dependencies]

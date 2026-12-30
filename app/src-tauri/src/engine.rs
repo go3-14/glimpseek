@@ -15,12 +15,12 @@ use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use serde::Serialize;
-use spotcast_platform::ipc::Stream;
-use spotcast_proto::{
+use glimpseek_platform::ipc::Stream;
+use glimpseek_proto::{
     AppItem, Body, Line, PROTOCOL, Reply, ReplyBody, Request, ResultItem, encode_line, parse_reply,
     read_line,
 };
+use serde::Serialize;
 
 /// The first wait before trying to connect again, and the longest one.
 const FIRST_RETRY: Duration = Duration::from_millis(250);
@@ -33,7 +33,7 @@ pub const REQUEST_TIME: Duration = Duration::from_secs(5);
 /// The biggest reply line we accept. 200 files with snippets are well below this.
 pub const MAX_REPLY_BYTES: usize = 8 * 1024 * 1024;
 /// How many results of each kind the launcher asks for.
-const SEARCH_LIMIT: u32 = spotcast_proto::MAX_SEARCH_LIMIT;
+const SEARCH_LIMIT: u32 = glimpseek_proto::MAX_SEARCH_LIMIT;
 
 /// The engine is not running. The page adds how to start it, from `StateEvent::command`.
 pub const NOT_RUNNING: &str = "The search engine is not running.";
@@ -42,7 +42,7 @@ pub const NOT_RUNNING: &str = "The search engine is not running.";
 pub const STARTING: &str =
     "The search engine is starting. After a crash it checks its index first.";
 
-/// How to start the engine, for the page: `spotcastd` or, inside an AppImage, the file name
+/// How to start the engine, for the page: `glimpseekd` or, inside an AppImage, the file name
 /// with `engine`.
 pub fn start_command() -> String {
     match std::env::current_exe() {
@@ -51,7 +51,7 @@ pub fn start_command() -> String {
             std::env::var_os("APPDIR").as_deref(),
             std::env::var_os("APPIMAGE").as_deref(),
         ),
-        Err(_) => "spotcastd".to_string(),
+        Err(_) => "glimpseekd".to_string(),
     }
 }
 
@@ -61,8 +61,8 @@ pub fn start_command_for(
     appdir: Option<&std::ffi::OsStr>,
     appimage: Option<&std::ffi::OsStr>,
 ) -> String {
-    let file = spotcast_platform::appimage::appimage_file(me, appdir, appimage);
-    spotcast_platform::appimage::engine_hint(file.as_deref())
+    let file = glimpseek_platform::appimage::appimage_file(me, appdir, appimage);
+    glimpseek_platform::appimage::engine_hint(file.as_deref())
 }
 
 #[cfg(test)]
@@ -70,25 +70,25 @@ mod start_command_tests {
     use super::*;
 
     #[test]
-    fn outside_an_appimage_the_page_is_told_spotcastd() {
+    fn outside_an_appimage_the_page_is_told_glimpseekd() {
         let down = StateEvent::down();
-        assert_eq!(down.command.as_deref(), Some("spotcastd"));
+        assert_eq!(down.command.as_deref(), Some("glimpseekd"));
         assert_eq!(down.message.as_deref(), Some(NOT_RUNNING));
-        assert!(!NOT_RUNNING.contains("spotcastd"));
+        assert!(!NOT_RUNNING.contains("glimpseekd"));
     }
 
     #[test]
     fn inside_an_appimage_the_page_is_told_the_file_and_engine() {
         let dir = tempfile::tempdir().unwrap();
-        let mount = dir.path().join(".mount_Spotcast");
-        let me = mount.join("usr/bin/spotcast-launcher");
+        let mount = dir.path().join(".mount_Glimpseek");
+        let me = mount.join("usr/bin/glimpseek-launcher");
         std::fs::create_dir_all(me.parent().unwrap()).unwrap();
         std::fs::write(&me, b"x").unwrap();
-        let file = dir.path().join("Spotcast-0.1.0-x86_64.AppImage");
+        let file = dir.path().join("Glimpseek-0.1.0-x86_64.AppImage");
         std::fs::write(&file, b"x").unwrap();
         assert_eq!(
             start_command_for(&me, Some(mount.as_os_str()), Some(file.as_os_str())),
-            "Spotcast-0.1.0-x86_64.AppImage engine"
+            "Glimpseek-0.1.0-x86_64.AppImage engine"
         );
     }
 }
@@ -187,7 +187,7 @@ pub struct StateEvent {
     pub starting: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message: Option<String>,
-    /// How to start the engine, shown when it is not running: `spotcastd`, or inside an
+    /// How to start the engine, shown when it is not running: `glimpseekd`, or inside an
     /// AppImage the file name with `engine`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub command: Option<String>,
@@ -276,7 +276,7 @@ impl Engine {
             .name("engine-link".into())
             .spawn(move || link.run(&rx));
         if spawned.is_err() {
-            eprintln!("spotcast-launcher: cannot start the engine link");
+            eprintln!("glimpseek-launcher: cannot start the engine link");
         }
         Self {
             inner: Arc::new(Inner { tx, current, state }),
@@ -586,7 +586,7 @@ pub fn request(socket: &Path, body: Body, limit: Duration) -> Result<ReplyBody, 
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use spotcast_proto::{Part, Reason};
+    use glimpseek_proto::{Part, Reason};
     use std::io::BufRead;
     use std::os::unix::net::{UnixListener, UnixStream};
 
@@ -716,7 +716,7 @@ mod tests {
             let mut line = String::new();
             let n = self.reader.read_line(&mut line).unwrap();
             assert!(n > 0, "the launcher closed the connection");
-            spotcast_proto::parse_request(line.as_bytes()).unwrap()
+            glimpseek_proto::parse_request(line.as_bytes()).unwrap()
         }
 
         fn reply(&mut self, id: u64, body: ReplyBody) {

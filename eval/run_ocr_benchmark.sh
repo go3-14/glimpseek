@@ -24,7 +24,7 @@ if command -v mise >/dev/null 2>&1; then
 else
     cargo=(cargo)
 fi
-(cd "$repo" && "${cargo[@]}" build --release -p spotcast-models --example ocr_benchmark)
+(cd "$repo" && "${cargo[@]}" build --release -p glimpseek-models --example ocr_benchmark)
 target_dir="${CARGO_TARGET_DIR:-$repo/target}"
 bin="$target_dir/release/examples/ocr_benchmark"
 

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Builds Spotcast-<version>-x86_64.AppImage in target/appimage. Used by the release workflow
+# Builds Glimpseek-<version>-x86_64.AppImage in target/appimage. Used by the release workflow
 # and by anyone who builds the AppImage on Ubuntu 24.04 by hand.
 #
 # The programs are built here, not by the Tauri bundler, so the AppDir layout is plain:
-# usr/bin holds spotcast, spotcastd and spotcast-launcher; AppRun is packaging/appimage/AppRun.
+# usr/bin holds glimpseek, glimpseekd and glimpseek-launcher; AppRun is packaging/appimage/AppRun.
 # The AppImage ships no libraries. The launcher uses the WebKitGTK of the system, and AppRun
 # says so when it is missing. The ONNX Runtime must be linked into the programs, not shipped.
 # The tools are downloaded at the versions below, and each download is checked by its sha256.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-work="${SPOTCAST_APPIMAGE_WORK:-$root/target/appimage-work}"
+work="${GLIMPSEEK_APPIMAGE_WORK:-$root/target/appimage-work}"
 out="$root/target/appimage"
 
 # Pinned tools. The checksums are the ones GitHub publishes for these release assets.
@@ -55,23 +55,23 @@ fetch "https://github.com/AppImage/type2-runtime/releases/download/$RUNTIME_TAG/
 # The page the launcher shows is built first, because the launcher embeds it.
 (cd "$root/app" && npm ci && npm run build)
 
-(cd "$root" && cargo build --release --locked -p spotcast-cli -p spotcast-engine -p spotcast-launcher)
+(cd "$root" && cargo build --release --locked -p glimpseek-cli -p glimpseek-engine -p glimpseek-launcher)
 
 target="$root/target/release"
-appdir="$work/Spotcast.AppDir"
+appdir="$work/Glimpseek.AppDir"
 rm -rf "$appdir"
 mkdir -p "$appdir/usr/bin" "$appdir/usr/share/applications" \
-    "$appdir/usr/share/icons/hicolor/128x128/apps" "$appdir/usr/share/doc/spotcast"
+    "$appdir/usr/share/icons/hicolor/128x128/apps" "$appdir/usr/share/doc/glimpseek"
 
-install -m 755 "$target/spotcast" "$target/spotcastd" "$target/spotcast-launcher" "$appdir/usr/bin/"
+install -m 755 "$target/glimpseek" "$target/glimpseekd" "$target/glimpseek-launcher" "$appdir/usr/bin/"
 
 install -m 755 "$root/packaging/appimage/AppRun" "$appdir/AppRun"
-install -m 644 "$root/packaging/desktop/spotcast.desktop" "$appdir/spotcast.desktop"
-install -m 644 "$root/packaging/desktop/spotcast.desktop" "$appdir/usr/share/applications/spotcast.desktop"
-install -m 644 "$root/app/src-tauri/icons/128x128.png" "$appdir/spotcast.png"
-install -m 644 "$root/app/src-tauri/icons/128x128.png" "$appdir/usr/share/icons/hicolor/128x128/apps/spotcast.png"
-install -m 644 "$root/LICENSE" "$root/README.md" "$appdir/usr/share/doc/spotcast/"
-install -m 644 "$root/docs/INSTALL.md" "$appdir/usr/share/doc/spotcast/"
+install -m 644 "$root/packaging/desktop/glimpseek.desktop" "$appdir/glimpseek.desktop"
+install -m 644 "$root/packaging/desktop/glimpseek.desktop" "$appdir/usr/share/applications/glimpseek.desktop"
+install -m 644 "$root/app/src-tauri/icons/128x128.png" "$appdir/glimpseek.png"
+install -m 644 "$root/app/src-tauri/icons/128x128.png" "$appdir/usr/share/icons/hicolor/128x128/apps/glimpseek.png"
+install -m 644 "$root/LICENSE" "$root/README.md" "$appdir/usr/share/doc/glimpseek/"
+install -m 644 "$root/docs/INSTALL.md" "$appdir/usr/share/doc/glimpseek/"
 
 # Every library that a program needs must be found: none may say "not found". The ONNX Runtime
 # must not be a shared library of ours, because the AppImage ships none.
@@ -97,7 +97,7 @@ if [ -n "$newest" ] && [ "$(printf '%s\n%s\n' "$newest" "$MAX_GLIBC" | sort -V |
     exit 1
 fi
 
-name="Spotcast-$version-x86_64.AppImage"
+name="Glimpseek-$version-x86_64.AppImage"
 rm -f "$out/$name"
 APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 "$tools/appimagetool" --runtime-file "$tools/runtime-x86_64" \
     "$appdir" "$out/$name"

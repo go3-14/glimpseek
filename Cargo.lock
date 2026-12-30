@@ -1580,6 +1580,109 @@ dependencies = [
 ]
 
 [[package]]
+name = "glimpseek-cli"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "directories",
+ "glimpseek-engine",
+ "glimpseek-models",
+ "glimpseek-platform",
+ "glimpseek-proto",
+ "ignore",
+ "rusqlite",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "glimpseek-core"
+version = "0.1.0"
+dependencies = [
+ "glimpseek-platform",
+ "ignore",
+ "notify",
+ "nucleo-matcher",
+ "quick-xml",
+ "rusqlite",
+ "sha2",
+ "tempfile",
+ "thiserror 2.0.21",
+ "zip",
+]
+
+[[package]]
+name = "glimpseek-engine"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "flate2",
+ "glimpseek-core",
+ "glimpseek-models",
+ "glimpseek-platform",
+ "glimpseek-proto",
+ "pdfium-render",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2",
+ "signal-hook",
+ "tempfile",
+]
+
+[[package]]
+name = "glimpseek-launcher"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "glimpseek-platform",
+ "glimpseek-proto",
+ "gtk",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tempfile",
+]
+
+[[package]]
+name = "glimpseek-models"
+version = "0.1.0"
+dependencies = [
+ "directories",
+ "fast_image_resize",
+ "flate2",
+ "glimpseek-platform",
+ "image",
+ "ort",
+ "serde_json",
+ "sha2",
+ "tar",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokenizers",
+ "ureq",
+]
+
+[[package]]
+name = "glimpseek-platform"
+version = "0.1.0"
+dependencies = [
+ "directories",
+ "libc",
+ "tempfile",
+]
+
+[[package]]
+name = "glimpseek-proto"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "glob"
 version = "0.3.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3809,109 +3912,6 @@ dependencies = [
  "nom",
  "serde",
  "unicode-segmentation",
-]
-
-[[package]]
-name = "spotcast-cli"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "directories",
- "ignore",
- "rusqlite",
- "serde_json",
- "spotcast-engine",
- "spotcast-models",
- "spotcast-platform",
- "spotcast-proto",
- "tempfile",
-]
-
-[[package]]
-name = "spotcast-core"
-version = "0.1.0"
-dependencies = [
- "ignore",
- "notify",
- "nucleo-matcher",
- "quick-xml",
- "rusqlite",
- "sha2",
- "spotcast-platform",
- "tempfile",
- "thiserror 2.0.21",
- "zip",
-]
-
-[[package]]
-name = "spotcast-engine"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "flate2",
- "pdfium-render",
- "rusqlite",
- "serde",
- "serde_json",
- "sha2",
- "signal-hook",
- "spotcast-core",
- "spotcast-models",
- "spotcast-platform",
- "spotcast-proto",
- "tempfile",
-]
-
-[[package]]
-name = "spotcast-launcher"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "gtk",
- "serde",
- "serde_json",
- "spotcast-platform",
- "spotcast-proto",
- "tauri",
- "tauri-build",
- "tempfile",
-]
-
-[[package]]
-name = "spotcast-models"
-version = "0.1.0"
-dependencies = [
- "directories",
- "fast_image_resize",
- "flate2",
- "image",
- "ort",
- "serde_json",
- "sha2",
- "spotcast-platform",
- "tar",
- "tempfile",
- "thiserror 2.0.21",
- "tokenizers",
- "ureq",
-]
-
-[[package]]
-name = "spotcast-platform"
-version = "0.1.0"
-dependencies = [
- "directories",
- "libc",
- "tempfile",
-]
-
-[[package]]
-name = "spotcast-proto"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
 ]
 
 [[package]]

@@ -1,0 +1,30 @@
+[package]
+name = "glimpseek-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Command-line client."
+
+[[bin]]
+name = "glimpseek"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+directories.workspace = true
+ignore.workspace = true
+rusqlite.workspace = true
+serde_json.workspace = true
+glimpseek-models = { path = "../glimpseek-models" }
+glimpseek-platform = { path = "../glimpseek-platform" }
+glimpseek-proto = { path = "../glimpseek-proto" }
+
+[dev-dependencies]
+glimpseek-engine = { path = "../glimpseek-engine" }
+tempfile.workspace = true
+
+[lints]
+workspace = true

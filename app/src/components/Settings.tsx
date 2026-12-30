@@ -366,8 +366,8 @@ export function Settings({ api, home, live, onClose }: Props) {
           </p>
         )}
         {ocrMissing && (
-          <ModelNote command="spotcast ocr setup">
-            Reading text in pictures and scans needs a reader, which is not installed. Run <code>spotcast ocr setup</code> in a terminal.
+          <ModelNote command="glimpseek ocr setup">
+            Reading text in pictures and scans needs a reader, which is not installed. Run <code>glimpseek ocr setup</code> in a terminal.
           </ModelNote>
         )}
         <div className="add-row">
@@ -424,8 +424,8 @@ export function Settings({ api, home, live, onClose }: Props) {
         />
         <FieldError message={view.errors.photos} />
         {st?.photos.model === "missing" && (
-          <ModelNote command="spotcast photos setup">
-            Photos by description need a one-time download of about 690 MB. Run <code>spotcast photos setup</code> in a
+          <ModelNote command="glimpseek photos setup">
+            Photos by description need a one-time download of about 690 MB. Run <code>glimpseek photos setup</code> in a
             terminal.
           </ModelNote>
         )}
@@ -587,7 +587,7 @@ export function Settings({ api, home, live, onClose }: Props) {
       </section>
 
       <p className="footnote">
-        To start Spotcast at login, run <code>spotcast service install</code>.
+        To start Glimpseek at login, run <code>glimpseek service install</code>.
       </p>
     </div>
   );

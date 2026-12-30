@@ -1,5 +1,5 @@
 #!/bin/sh
-# Speed and memory of the real spotcastd, measured through its socket on made-up data.
+# Speed and memory of the real glimpseekd, measured through its socket on made-up data.
 # Run by hand before a release, on mains power with nothing else building. Not in CI:
 # CI machines are too uneven for timings. It builds the release binaries once, then runs
 # every measurement one after another, and ends with an error if a row is over its limit
@@ -12,7 +12,7 @@
 #
 # The data folder must be on disk, not in /tmp (which is in memory). It is made with
 # mktemp under /var/tmp, which is short, because the socket path must be short. Set
-# SPOTCAST_SPEED_DIR to choose another folder on disk. KEEP=1 keeps the data afterwards.
+# GLIMPSEEK_SPEED_DIR to choose another folder on disk. KEEP=1 keeps the data afterwards.
 set -eu
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -30,20 +30,20 @@ if awk -v l="$LOAD" 'BEGIN { exit !(l > 1) }'; then
     echo "run_speed: warning: the load is $LOAD (above 1). Close other programs before timing." >&2
 fi
 
-MODELS=${SPOTCAST_MODELS_DIR:-$HOME/.local/share/spotcast/models}
+MODELS=${GLIMPSEEK_MODELS_DIR:-$HOME/.local/share/glimpseek/models}
 if [ ! -d "$MODELS" ]; then
-    echo "run_speed: no models folder at $MODELS. Set SPOTCAST_MODELS_DIR. Photo and meaning rows need the models." >&2
+    echo "run_speed: no models folder at $MODELS. Set GLIMPSEEK_MODELS_DIR. Photo and meaning rows need the models." >&2
 fi
 
-if [ -n "${SPOTCAST_SPEED_DIR:-}" ]; then
-    WORK=$SPOTCAST_SPEED_DIR
+if [ -n "${GLIMPSEEK_SPEED_DIR:-}" ]; then
+    WORK=$GLIMPSEEK_SPEED_DIR
     mkdir -p "$WORK"
 else
-    WORK=$(mktemp -d /var/tmp/spotcast-speed.XXXXXX)
+    WORK=$(mktemp -d /var/tmp/glimpseek-speed.XXXXXX)
 fi
 FS=$(df -P -T "$WORK" | awk 'NR == 2 {print $2}')
 if [ "$FS" = "tmpfs" ]; then
-    echo "run_speed: $WORK is in memory (tmpfs). Set SPOTCAST_SPEED_DIR to a folder on disk." >&2
+    echo "run_speed: $WORK is in memory (tmpfs). Set GLIMPSEEK_SPEED_DIR to a folder on disk." >&2
     exit 1
 fi
 FREE_GB=$(df -P -BG "$WORK" | awk 'NR == 2 {gsub("G", "", $4); print $4}')
@@ -51,12 +51,12 @@ if [ "$FREE_GB" -lt 5 ]; then
     echo "run_speed: only ${FREE_GB} GB free in $WORK. The corpus needs about 5 GB." >&2
     exit 1
 fi
-if [ "${KEEP:-0}" != "1" ] && [ -z "${SPOTCAST_SPEED_DIR:-}" ]; then
+if [ "${KEEP:-0}" != "1" ] && [ -z "${GLIMPSEEK_SPEED_DIR:-}" ]; then
     trap 'rm -rf "$WORK"' EXIT
 fi
 
 echo "run_speed: building the release binaries ..."
-cargo build --release --locked -p spotcast-engine -p spotcast-cli
+cargo build --release --locked -p glimpseek-engine -p glimpseek-cli
 echo "run_speed: measuring in $WORK (power: $POWER, load: $LOAD)"
 
 OUT_DIR=$ROOT/eval/data/speed

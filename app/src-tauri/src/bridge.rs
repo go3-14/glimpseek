@@ -5,9 +5,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use glimpseek_platform::paths;
+use glimpseek_proto::{Body, ReplyBody};
 use serde::Serialize;
-use spotcast_platform::paths;
-use spotcast_proto::{Body, ReplyBody};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::engine::{Engine, REQUEST_TIME, ResultsEvent, Sink, StateEvent, request};
@@ -32,7 +32,7 @@ impl Sink for PageSink {
 /// the page shows "not running".
 pub fn engine_socket() -> PathBuf {
     paths::socket_path().unwrap_or_else(|e| {
-        eprintln!("spotcast-launcher: {e}");
+        eprintln!("glimpseek-launcher: {e}");
         PathBuf::new()
     })
 }

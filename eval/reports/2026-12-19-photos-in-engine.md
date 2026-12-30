@@ -29,7 +29,7 @@ Measured on 2026-12-19 with release builds and the real SigLIP2 models, on a lap
 | Comparing 100,000 made-up vectors, with the database check | 3.6 ms typical, 4.2 ms worst |
 | Memory with the text model loaded | 409 MB |
 | Memory after it is unloaded | 39 MB |
-| `spotcast similar`, 1,000 photos | 0.5 ms typical, 2.7 ms worst |
+| `glimpseek similar`, 1,000 photos | 0.5 ms typical, 2.7 ms worst |
 
 ## Known limits
 

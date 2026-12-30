@@ -10,7 +10,7 @@ import type { WireReply } from "../results";
 type Body = { type: string; [field: string]: unknown };
 
 export const HOME = "/home/u";
-export const NOT_RUNNING = "The search engine is not running. Start it with `spotcastd`.";
+export const NOT_RUNNING = "The search engine is not running. Start it with `glimpseekd`.";
 
 /** The settings a fresh engine has, as the fake gives them. */
 export function makeSettings(patch: Partial<Settings> = {}): Settings {

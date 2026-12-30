@@ -2,7 +2,7 @@
 
 ## The question
 
-Which small text model should Spotcast use to embed passages and queries for text search: all-MiniLM-L6-v2,
+Which small text model should Glimpseek use to embed passages and queries for text search: all-MiniLM-L6-v2,
 bge-small-en-v1.5 or multilingual-e5-small? And at which precision, full or int8?
 
 ## The answer
@@ -27,7 +27,7 @@ in MiB) after a timing run that loads the model and embeds passages.
 
 ## Method
 
-- Models: `Xenova` ONNX conversions, pinned to commits in `crates/spotcast-models/src/catalog.rs`. Full precision
+- Models: `Xenova` ONNX conversions, pinned to commits in `crates/glimpseek-models/src/catalog.rs`. Full precision
   is `model.onnx`, int8 is `model_int8.onnx` (dynamic quantisation).
 - Prefixes: MiniLM none; bge-small adds "Represent this sentence for searching relevant passages: " to queries
   only; e5 adds "query: " and "passage: ". Pooling: mean for MiniLM and e5, first token for bge.
@@ -95,8 +95,8 @@ So int8 vectors depend on batch composition. The effect is small but not zero, w
 **Choice: all-MiniLM-L6-v2 at int8.**
 
 The rule is applied as written and it is not clearly wrong. The cost is that MiniLM is English only: on the Hindi and
-Chinese sets it scores 0.05 and 0.25, against 0.95 and 0.94 for e5. Spotcast's product choice depends on whether other
-languages matter. Spotcast accepts this for now: documents in other languages are still found by their words.
+Chinese sets it scores 0.05 and 0.25, against 0.95 and 0.94 for e5. Glimpseek's product choice depends on whether other
+languages matter. Glimpseek accepts this for now: documents in other languages are still found by their words.
 
 ## In the engine
 
@@ -112,7 +112,7 @@ Measured in a release build with the real all-MiniLM-L6-v2 model (int8), in one 
 | Peak RSS during the queue | 79 MB |
 | RSS after the model is unloaded | 37 MB |
 
-The peak is the high-water mark of the test process, not of the `spotcastd` daemon, so the daemon's own peak was not measured.
+The peak is the high-water mark of the test process, not of the `glimpseekd` daemon, so the daemon's own peak was not measured.
 
 ## Caveats
 

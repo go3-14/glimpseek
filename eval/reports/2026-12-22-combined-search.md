@@ -44,7 +44,7 @@ With the new rule, meaning still costs something: over the 30 words, 24 of the f
 ## Reading the numbers
 
 - **The comparison with today is easy to win.** Today's keyword search needs every word in one section, so it finds almost nothing for a whole question or claim. "Today" was measured with the code before this change.
-- **The stricter baseline is close.** It is the same list with the words joined by OR, made for this evaluation only. Its Recall@10 is 0.02 lower than the fused list, which is one query, and its MRR is 0.045 higher. On these sets the questions repeat many words of their paragraph, which favours it. So these numbers do not show that meaning search is better than a good any-word keyword search; they show that it is far better than what Spotcast had. An any-word tier for keywords is worth trying.
+- **The stricter baseline is close.** It is the same list with the words joined by OR, made for this evaluation only. Its Recall@10 is 0.02 lower than the fused list, which is one query, and its MRR is 0.045 higher. On these sets the questions repeat many words of their paragraph, which favours it. So these numbers do not show that meaning search is better than a good any-word keyword search; they show that it is far better than what Glimpseek had. An any-word tier for keywords is worth trying.
 - **Meaning alone cannot find file names.** The 5 exact names end in `.txt`, so they are never searched by meaning. It finds 3 of 5 rare word pairs. The other lists cover both.
 - **Typing errors.** Today the spelling tier finds only 1 of 5 of these long names. Meaning finds 4. The one that stays lost has its error in the first word of a short title that many files share.
 - **Text that looks like code is not searched by meaning**, by the rule shared with photos: a sentence with `U.S` or `0.5` in it is skipped. 19 of the 1,455 development queries are.
@@ -63,7 +63,7 @@ Over the 50 queries, three passes, each query embedded anew. Laptop with a Ryzen
 
 ## Memory
 
-The release build of `spotcastd`, its own empty data folder, the 2,240 files indexed, only the text model installed, then started again. Resident memory (`VmRSS`), one run:
+The release build of `glimpseekd`, its own empty data folder, the 2,240 files indexed, only the text model installed, then started again. Resident memory (`VmRSS`), one run:
 
 | State | Memory |
 |---|---|

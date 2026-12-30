@@ -254,9 +254,9 @@ describe("results", () => {
 
   it("names the start command the engine sends, such as the AppImage file", async () => {
     const f = await open();
-    await f.engineState({ connected: false, message: "x", command: "Spotcast-0.1.0-x86_64.AppImage engine" });
-    expect(screen.getByText("Spotcast-0.1.0-x86_64.AppImage engine").tagName).toBe("CODE");
-    expect(screen.queryByText("spotcastd")).toBeNull();
+    await f.engineState({ connected: false, message: "x", command: "Glimpseek-0.1.0-x86_64.AppImage engine" });
+    expect(screen.getByText("Glimpseek-0.1.0-x86_64.AppImage engine").tagName).toBe("CODE");
+    expect(screen.queryByText("glimpseekd")).toBeNull();
     await f.engineState({ connected: true });
   });
 
@@ -264,7 +264,7 @@ describe("results", () => {
     const f = await open();
     await f.engineState({ connected: false, message: "x" });
     expect(screen.getByText(/The search engine is not running/)).toBeTruthy();
-    expect(screen.getByText("spotcastd").tagName).toBe("CODE");
+    expect(screen.getByText("glimpseekd").tagName).toBe("CODE");
     await f.engineState({ connected: true });
     expect(screen.queryByText(/The search engine is not running/)).toBeNull();
   });

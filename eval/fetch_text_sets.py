@@ -40,7 +40,7 @@ XQUAD_LANGS = ["en", "de", "es", "hi", "zh"]
 SEED = 20261222
 MAX_QUERIES = 300
 MAX_DOCUMENTS = 2000
-USER_AGENT = "spotcast-eval"
+USER_AGENT = "glimpseek-eval"
 TIMEOUT_SECONDS = 60
 ATTEMPTS = 4
 

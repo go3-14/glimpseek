@@ -7,11 +7,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use spotcast_platform::ipc::{Listener, Stream};
-use spotcast_proto::launcher::{
+use glimpseek_platform::ipc::{Listener, Stream};
+use glimpseek_proto::launcher::{
     LauncherReply, LauncherRequest, MAX_LAUNCHER_REQUEST_BYTES, parse_launcher_request,
 };
-use spotcast_proto::{Line, encode_line, read_line};
+use glimpseek_proto::{Line, encode_line, read_line};
 
 /// How long one connection may stay open in all.
 pub const CONNECTION_TIME: Duration = Duration::from_secs(5);
@@ -106,7 +106,7 @@ fn error(message: &str) -> LauncherReply {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use spotcast_proto::launcher::parse_launcher_reply;
+    use glimpseek_proto::launcher::parse_launcher_reply;
     use std::io::BufRead;
 
     struct Fixture {

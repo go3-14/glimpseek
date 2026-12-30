@@ -40,17 +40,17 @@ jobs:
         run: python3 -m unittest discover -s eval -p "test_*.py"
 
       - name: Clippy
-        run: cargo clippy --workspace --exclude spotcast-launcher --all-targets --locked -- -D warnings
+        run: cargo clippy --workspace --exclude glimpseek-launcher --all-targets --locked -- -D warnings
 
       - name: Download the PDF library and the text model
         env:
-          SPOTCAST_MODELS_DIR: ${{ runner.temp }}/models
-        run: cargo run --locked -p spotcast-cli -- documents setup
+          GLIMPSEEK_MODELS_DIR: ${{ runner.temp }}/models
+        run: cargo run --locked -p glimpseek-cli -- documents setup
       - name: Test
         env:
-          SPOTCAST_MODELS_DIR: ${{ runner.temp }}/models
-          SPOTCAST_REQUIRE_PDFIUM: "1"
-        run: cargo test --workspace --exclude spotcast-launcher --locked --no-fail-fast
+          GLIMPSEEK_MODELS_DIR: ${{ runner.temp }}/models
+          GLIMPSEEK_REQUIRE_PDFIUM: "1"
+        run: cargo test --workspace --exclude glimpseek-launcher --locked --no-fail-fast
 
   windows:
     name: Windows
@@ -68,17 +68,17 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Build
-        run: cargo build --workspace --exclude spotcast-launcher --locked
+        run: cargo build --workspace --exclude glimpseek-launcher --locked
 
       - name: Download the PDF library and the text model
         env:
-          SPOTCAST_MODELS_DIR: ${{ runner.temp }}/models
-        run: cargo run --locked -p spotcast-cli -- documents setup
+          GLIMPSEEK_MODELS_DIR: ${{ runner.temp }}/models
+        run: cargo run --locked -p glimpseek-cli -- documents setup
       - name: Test
         env:
-          SPOTCAST_MODELS_DIR: ${{ runner.temp }}/models
-          SPOTCAST_REQUIRE_PDFIUM: "1"
-        run: cargo test --workspace --exclude spotcast-launcher --locked --no-fail-fast
+          GLIMPSEEK_MODELS_DIR: ${{ runner.temp }}/models
+          GLIMPSEEK_REQUIRE_PDFIUM: "1"
+        run: cargo test --workspace --exclude glimpseek-launcher --locked --no-fail-fast
 
   launcher:
     name: Launcher (${{ matrix.os }})
@@ -126,7 +126,7 @@ jobs:
         run: npm run build
 
       - name: Clippy
-        run: cargo clippy -p spotcast-launcher --all-targets --locked -- -D warnings
+        run: cargo clippy -p glimpseek-launcher --all-targets --locked -- -D warnings
 
       - name: Test
-        run: cargo test -p spotcast-launcher --locked
+        run: cargo test -p glimpseek-launcher --locked

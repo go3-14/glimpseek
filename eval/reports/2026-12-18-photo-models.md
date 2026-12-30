@@ -2,7 +2,7 @@
 
 ## The question
 
-Which model should Spotcast use to find photos by a description: CLIP ViT-B/32 or
+Which model should Glimpseek use to find photos by a description: CLIP ViT-B/32 or
 SigLIP2 B/16? And at which precision: full or int8?
 
 ## The answer
@@ -151,8 +151,8 @@ The photo model is needed while indexing. The text model is needed while searchi
 
 ## Real run with the default options
 
-Index the 1,000 photos with the defaults (`spotcast photos index`, SigLIP2 full photos)
-into a temporary index, then search with `spotcast photos search "a red bus"` (int8
+Index the 1,000 photos with the defaults (`glimpseek photos index`, SigLIP2 full photos)
+into a temporary index, then search with `glimpseek photos search "a red bus"` (int8
 text, the default):
 
 - Indexed: 1,000 new photos, none skipped, 68.1 s.
@@ -192,5 +192,5 @@ accuracy. It is a reason to keep the text precision option in mind.
 - Batch-size sweep only: `eval/run_benchmark.sh --sweep-only`.
 - Results are written to `eval/data/bench/` (git-ignored): `results.md`, `results.json`,
   and the timing files.
-- The CLI check: `spotcast photos index <folder> --index <file>`, then
-  `spotcast photos search "a red bus" --index <file>`.
+- The CLI check: `glimpseek photos index <folder> --index <file>`, then
+  `glimpseek photos search "a red bus" --index <file>`.
